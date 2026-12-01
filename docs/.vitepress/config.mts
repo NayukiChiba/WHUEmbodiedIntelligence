@@ -8,7 +8,8 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '具身智能大作业', link: '/requirements/', activeMatch: '^/requirements/' }
+      { text: '具身智能大作业', link: '/requirements/', activeMatch: '^/requirements/' },
+      { text: '环境部署', link: '/deployment/colab', activeMatch: '^/deployment/' }
     ],
     sidebar: {
       '/requirements/': [
@@ -28,6 +29,19 @@ export default defineConfig({
             { text: '常见问题', link: '/requirements/faq' },
             { text: '参考论文', link: '/requirements/references' },
             { text: '术语表', link: '/requirements/glossary' }
+          ]
+        }
+      ],
+      '/deployment/': [
+        {
+          text: 'Colab 环境部署',
+          items: [
+            { text: '部署总览', link: '/deployment/colab' },
+            { text: '在 VS Code 连接 Colab GPU', link: '/deployment/colab/connect-gpu' },
+            { text: '挂载 Google Drive', link: '/deployment/colab/mount-drive' },
+            { text: '登录 W&B', link: '/deployment/colab/wandb' },
+            { text: '跑通保存和断点续训', link: '/deployment/colab/resume-training' },
+            { text: '接入正式机器人训练', link: '/deployment/colab/robot-training' }
           ]
         }
       ]

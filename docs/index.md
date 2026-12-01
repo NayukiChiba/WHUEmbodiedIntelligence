@@ -1,13 +1,13 @@
 # Templates
 
-一个使用 Python 3.12 的项目模板，包含 Ruff、pre-commit 和 GitHub Actions 配置。
+一个使用 Python 3.13 的项目模板，包含 Ruff、pre-commit 和 GitHub Actions 配置。
 
 [查看具身智能大作业要求](./requirements/index.md)
 
 ## Python 版本
 
-项目使用 Python 3.12，版本约束在 `pyproject.toml` 中定义，
-`.python-version` 用于选择本地解释器，Ruff 以 Python 3.12 为目标版本。
+项目使用 Python 3.13，版本约束在 `pyproject.toml` 中定义，
+`.python-version` 用于选择本地解释器，Ruff 以 Python 3.13 为目标版本。
 
 ## 文档预览
 

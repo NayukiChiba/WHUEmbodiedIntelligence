@@ -4,7 +4,14 @@
 
 ## 开发环境
 
-项目的 Python 工具配置使用 Python 3.12，版本约束见 [pyproject.toml](pyproject.toml)。训练、评估和模型导出入口将在实现后补充。
+项目的 Python 工具配置使用 Python 3.13，版本约束见 [pyproject.toml](pyproject.toml)。训练、评估和模型导出入口将在实现后补充。
+
+## 云端算力安排
+
+机器人仿真和强化学习训练的算力需求较高，因此本项目使用云端 GPU。
+
+- **Google Colab** 用于日常调试，包括验证环境、排查代码问题和短时试跑。
+- **Kaggle Notebooks** 用于提交耗时较长的后台训练任务。本地电脑关机后，训练仍由 Kaggle 运行，训练时间受平台会话时长和 GPU 配额限制。
 
 ## 项目文档
 
