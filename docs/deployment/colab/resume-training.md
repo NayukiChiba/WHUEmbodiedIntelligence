@@ -37,7 +37,10 @@ if RESUME_FROM is None:
 else:
     checkpoint_path = Path(RESUME_FROM)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-    if (checkpoint["workspace"], checkpoint["project"]) != (swanlab_config.workspace, swanlab_config.project):
+    if (checkpoint["workspace"], checkpoint["project"]) != (
+        swanlab_config.workspace,
+        swanlab_config.project,
+    ):
         raise ValueError("检查点与当前 SwanLab workspace / project 不一致")
     model.load_state_dict(checkpoint["model"])
     optimizer.load_state_dict(checkpoint["optimizer"])

@@ -89,7 +89,9 @@ SwanLab 会打印本次实验在 `swanlab-offline` 下的 `run-...` 目录。记
 swanlab.sync(
     "这里填入 run-... 目录的完整路径",
     settings=swanlab.Settings(
-        project=swanlab.Settings.Project(workspace=swanlab_config.workspace, name=swanlab_config.project),
+        project=swanlab.Settings.Project(
+            workspace=swanlab_config.workspace, name=swanlab_config.project
+        ),
     ),
 )
 ```
