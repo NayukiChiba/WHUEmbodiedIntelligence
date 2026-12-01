@@ -1,66 +1,86 @@
 # 配置管理
 
-## 目录和加载入口
+## 按模块组织配置
+
+把可调参数放在仓库根目录的 `configs/`。按模块职责和使用入口拆分 YAML，文件名采用 `snake_case`，并能说明所属模块。训练、API、评估等职责分别维护。由同一模块读取、一起修改的字段可以放在同一个文件中，字段较多时再按用途嵌套分段。
+
+`modules_1` 和 `modules_2` 是不同模块的代指，例如训练模块和 API 模块。数字后缀仅用于区分示例，实际文件以模块职责命名。
 
 ```text
 configs/
-├── __init__.py     # 公共入口，加载、合并、校验并导出完整配置
-├── app.yaml        # 应用参数、功能开关、服务参数
-└── paths.yaml      # 数据目录、输入文件、缓存和输出路径
+├── __init__.py       # 显式加载并导出模块配置
+├── _loader.py        # 通用 YAML 加载与路径解析
+├── paths.yaml        # 配置目录、dotenv 和输入输出路径
+├── modules_1.yaml    # 某个模块的配置
+└── modules_2.yaml    # 另一职责模块的配置
 ```
 
-- 根目录的 `configs/` 集中维护所有可调的运行参数，包含默认值、端口、超时、重试、并发数、功能开关和路径。代码通过配置对象获取这些值。领域不变量和协议定义保留在负责它们的模块。
-- `configs/__init__.py` 是统一入口。由此入口读取配置文件、应用覆盖值、校验类型和取值、解析路径，并通过 `get_settings()` 暴露包含所有配置分组的配置快照。项目支持热重载时，同时暴露 `reload_settings()`。加载细节可放在 `configs/` 内的私有模块。
-- 配置覆盖顺序采用「配置文件默认值 → 环境变量 → 显式启动参数」，后者覆盖前者。需要环境变量时，配置文档应列明变量名及其对应的配置键。凭据由环境变量或项目指定的机密来源提供。
-- 配置文件中的相对数据路径以仓库根目录为基准。例如，从 `configs/__init__.py` 可用 `Path(__file__).resolve().parent.parent` 获取本地仓库根目录。独立部署时，由启动环境指定配置文件位置和相对数据路径基准，并随部署提供对应文件。
+## 加载和公开导出
 
-## 配置示例
+- YAML 是字段和非敏感默认值的唯一维护位置。加载器直接读取文件中的字段，让新增字段随 YAML 生效。模块在使用配置时校验自身的业务约束。
+- `configs/__init__.py` 只负责调用加载器并显式导出各配置对象。先加载并公开导出 `paths`，再加载各模块的 YAML。载入、覆盖和路径解析由通用加载器负责。
+- 调用方直接导入所属模块的只读配置。需要路径的调用方直接使用 `from configs import paths`，例如用 `paths.output_dir` 取得输出目录。
 
-`configs/app.yaml`
+## 路径与环境变量
+
+- `paths.yaml` 集中管理配置目录、dotenv 文件以及运行时的输入输出路径。加载器通过配置包的位置找到这份引导文件，将其中的路径解析为 `Path`。相对路径以仓库根目录为基准，也可以在 YAML 中填写绝对路径。
+- 模块配置的覆盖顺序为 YAML 默认值、`.env`、进程环境变量。显式启动参数在调用层应用，优先级最高。环境变量使用项目自己的前缀，字段映射记录在使用文档中。
+- 工作空间、项目名等非敏感标识可直接写入对应模块的 YAML。密钥和令牌从环境变量、被 Git 忽略的 `.env` 或部署环境的密钥管理读取。`.env.example` 只列空值或无敏感信息的示例。
+
+## 变更方式
+
+| 变更 | 修改位置 |
+| --- | --- |
+| 调整参数默认值或给现有模块增加字段 | 编辑所属模块的 YAML |
+| 调整配置目录、dotenv 或输入输出路径 | 编辑 `configs/paths.yaml` |
+| 增加独立模块的配置 | 新建该模块的 YAML，并在 `configs/__init__.py` 添加加载和导出声明 |
+
+配置在导入时读取。修改后，运行新进程或重启 notebook kernel 获取新配置。若项目提供热重载，应先校验新配置再替换当前快照，一次处理过程使用同一份配置。
+
+## 示例
+
+`configs/modules_1.yaml`
 
 ```yaml
-http:
-  host: "127.0.0.1"
-  port: 8000
-outbound:
-  request_timeout_seconds: 5
-  max_retries: 2
-features:
-  enable_record_export: false
+seed: 42
+batch_size: 32
+```
+
+`configs/modules_2.yaml`
+
+```yaml
+timeout_seconds: 5
+retry:
+  max_attempts: 3
 ```
 
 `configs/paths.yaml`
 
 ```yaml
-data_dir: "var/data"
-cache_dir: "var/cache"
-export_dir: "var/exports"
+config_dir: configs
+env_file: .env
+data_dir: var/data
+output_dir: var/output
 ```
 
-加载时检查 `http.port` 的端口范围、`outbound.request_timeout_seconds` 是否大于零、`outbound.max_retries` 是否为非负整数，以及开关字段是否为布尔值。路径字段统一解析为 `Path`。例如，环境变量 `RECORD_SERVICE_HTTP_PORT=9000` 可以覆盖 `http.port`，相同字段的显式启动参数优先级更高。
-
-## API 层如何使用配置
-
-API 层从 `configs` 导入入口，并把当前操作需要的值传给用例或基础设施。以下示例位于 `src/record_service/api/_wiring.py`，假设上游客户端的超时和重试参数支持热重载。
+在 `configs/__init__.py` 中声明公开配置。
 
 ```python
-from configs import get_settings
+from ._loader import load_config, load_paths
 
-from record_service.infrastructure.upstream_client import UpstreamClient
+paths = load_paths("paths.yaml")
+modules_1_config = load_config("modules_1.yaml", paths=paths)
+modules_2_config = load_config("modules_2.yaml", paths=paths)
 
-
-def create_upstream_client() -> UpstreamClient:
-    """按当前配置构建一次操作所需的上游客户端。"""
-    settings = get_settings()
-    return UpstreamClient(
-        timeout_seconds=settings.app.outbound.request_timeout_seconds,
-        max_retries=settings.app.outbound.max_retries,
-    )
+__all__ = ["modules_1_config", "modules_2_config", "paths"]
 ```
 
-## 热重载
+调用方导入所需对象。
 
-1. 启动时加载并校验完整配置，生成只读快照。所有配置分组在同一快照中可读，例如 `settings.app.http`、`settings.app.features` 和 `settings.paths`。
-2. 收到重载信号后，由 `reload_settings()` 重新读取、合并和校验所有配置文件，再原子替换当前快照。校验失败时保留上一版，并报告出错的配置键。
-3. 处理每次请求或任务时读取一次快照，本次操作始终沿用该快照。这样，修改请求超时后，新操作可读取新值，正在处理的操作仍用原值。
-4. 文档逐项注明哪些配置支持热重载。监听地址、端口和创建后长期复用的资源通常需要重启或受控重建。运行中发现这类键变化时，重载应提示需要重启，并继续使用原配置。
+```python
+from configs import modules_1_config, modules_2_config, paths
+
+batch_size = modules_1_config.batch_size
+max_attempts = modules_2_config.retry.max_attempts
+output_dir = paths.output_dir
+```

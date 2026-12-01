@@ -5,9 +5,10 @@
 ```text
 .
 ├── configs/
-│   ├── __init__.py                   # 配置加载、校验、导出和重载入口
-│   ├── app.yaml                      # 应用和服务参数
-│   └── paths.yaml                    # 输入输出和存储路径
+│   ├── __init__.py                   # 显式加载并导出模块配置
+│   ├── _loader.py                    # 通用 YAML 加载与路径解析
+│   ├── modules_1.yaml                # 模块配置，按实际职责命名（文件名为代指）
+│   └── paths.yaml                    # 配置目录、dotenv 和输入输出路径
 └── src/
     └── record_service/
         ├── __init__.py
@@ -25,7 +26,7 @@
 | `infrastructure/` | 实现应用层接口，处理文件、数据库和外部服务的协议及数据映射 | `SqlRecordRepository` 将数据库行转换成 `Record` |
 | `api/` | 集中导出公开 Python 接口，定义 HTTP 路由及请求响应模型，并在组装处为用例注入依赖 | `create_record_service()` 读取配置并组装用例，HTTP 路由把查找失败映射为 404 |
 | `launchers/` | 注册启动命令和参数，启动 CLI、TUI 或 Web 进程，管理退出和资源清理 | `serve` 调用 API 的应用工厂并启动服务 |
-| 根目录 `configs/` | 加载和校验配置，解析路径，对外提供完整配置和重载入口 | API 通过 `from configs import get_settings` 读取已校验的配置 |
+| 根目录 `configs/` | 按模块维护 YAML，集中解析路径，显式导出只读配置 | 通过 `from configs import modules_1_config, paths` 读取模块配置和公共路径 |
 
 ## 依赖和调用方向
 
