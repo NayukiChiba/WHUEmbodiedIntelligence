@@ -1,0 +1,97 @@
+# 用 SwanLab 记录实验
+
+在 Colab 中，把奖励、损失和评估指标上传到 SwanLab，就能在浏览器查看曲线、比较不同实验。用于复现的 CSV 原始日志、检查点和最终权重继续保存到 [Google Drive](./mount-drive.md)。
+
+## 注册并安装 SDK
+
+1. 在 SwanLab 官网注册并登录，在 **设置 → 常规** 复制 API Key。 [SwanLab 官网](https://swanlab.cn/) · [账号设置](https://swanlab.cn/settings)
+2. 打开已有的 SwanLab 私有项目，从形如 `/@工作空间/项目名/quick-start` 的地址记下工作空间和项目名，保留原有大小写。 [SwanLab 快速开始](https://docs.swanlab.cn/guide_cloud/general/quick-start.html)
+3. 在 VS Code notebook 中选中 Colab kernel，再运行安装单元格。新建运行时后重新安装。
+
+```python
+%pip install -U swanlab python-dotenv pyyaml
+```
+
+## 在 Colab 登录
+
+在 `configs/swanlab.yaml` 中填写项目的工作空间和名称。参考 `.env.example`，在 `.env` 中设置 `SWANLAB_API_KEY`。`configs` 显式加载并导出 `swanlab_config`。加载器以 YAML 为默认值，允许 `.env` 和进程环境变量覆盖。API Key 通过 `read_secret()` 从进程环境或 `configs/paths.yaml` 指定的 dotenv 文件读取。修改配置后重启 notebook kernel。临时切换项目时可用 `WHU_SWANLAB_WORKSPACE` 和 `WHU_SWANLAB_PROJECT` 覆盖 YAML，也可以用 `WHU_SWANLAB_CHECK_EXPERIMENT_NAME` 覆盖测试实验名称。
+
+确认 Colab 已读取项目代码，并把当前工作目录切到远端的仓库根目录，例如用 `%cd /content/WHUEmbodiedIntelligence`。本地 `.env` 已被 Git 忽略，克隆项目时不会同步。请在 YAML 配齐工作空间和项目名。运行时没有读到密钥时，登录单元格会打开隐藏输入框。 [SwanLab 登录 API](https://docs.swanlab.cn/api/py-login.html)
+
+```python
+from getpass import getpass
+
+import swanlab
+
+from configs import paths, read_secret, swanlab_config
+
+if not (swanlab_config.workspace and swanlab_config.project):
+    raise ValueError("请在 configs/swanlab.yaml 中填写 workspace 和 project")
+
+api_key = read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
+if not api_key:
+    api_key = getpass("SwanLab API Key: ").strip()
+if not api_key:
+    raise ValueError("请在 .env 中配置 SWANLAB_API_KEY，或在隐藏输入框中提供密钥")
+
+swanlab.login(api_key=api_key, save=False)
+```
+
+如果 VS Code 没弹出可用的隐藏输入框，可以改在网页版 Colab 运行。在左侧 **Secrets** 添加 `SWANLAB_API_KEY` 并授予 notebook 访问权限，在登录单元格里导入 `from google.colab import userdata`，再用 `userdata.get("SWANLAB_API_KEY")` 代替 `getpass(...)`。 [Colab VS Code 扩展的 Secrets 说明](https://github.com/googlecolab/colab-vscode/wiki/Known-Issues-and-Workarounds#userdataget)
+
+### 配置读取报 JSONDecodeError
+
+SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。请在 `configs/swanlab.yaml` 设置项目名和工作空间，环境覆盖值使用 `WHU_SWANLAB_PROJECT` 和 `WHU_SWANLAB_WORKSPACE`。如果从旧版配置迁移，更新本地与 Colab 的 `.env`，清除已导出的旧变量，再重启 notebook kernel。
+
+## 发送几条指标做验证
+
+也可以直接打开 `tests/swanlab/test_swanlab.ipynb`，按顺序运行安装、登录和指标上传单元格。
+
+运行后打开所配置的私有项目，找到 `colab-log-check`（或配置中的实验名称），确认 `train/loss` 曲线上显示第 1–3 步。退出 `with` 时，SDK 会结束实验并处理待同步的日志。 [SwanLab 初始化与续跑 API](https://docs.swanlab.cn/api/py-init.html) · [指标记录 API](https://docs.swanlab.cn/api/py-log.html)
+
+```python
+with swanlab.init(
+    workspace=swanlab_config.workspace,
+    project=swanlab_config.project,
+    experiment_name=swanlab_config.check_experiment_name,
+    mode="online",
+    on_online_error="raise",
+    public=False,
+) as run:
+    for step in range(1, 4):
+        run.log({"train/loss": 1.0 / step}, step=step)
+
+    print("SwanLab 实验 ID:", run.id)
+```
+
+能看到曲线后，就可以运行 [保存检查点和断点续训示例](./resume-training.md)。正式训练时，在同一个指标下沿用全局训练步数，并用不同的实验名或分组区分基线、改进和消融。
+
+## 暂时无法登录时先离线记录
+
+先在当前 notebook 执行 [Drive 挂载](./mount-drive.md)的单元格，确保 `runs_root` 已指向 Drive，再运行下面的离线示例。`mode="offline"` 可以先记录日志，等账号可用后再上传。 [SwanLab 离线数据上传](https://docs.swanlab.cn/api/cli-swanlab-sync.html)
+
+```python
+offline_dir = runs_root / "swanlab-offline"
+offline_dir.mkdir(parents=True, exist_ok=True)
+
+with swanlab.init(
+    project="colab-offline",
+    experiment_name="colab-offline-check",
+    mode="offline",
+    logdir=str(offline_dir),
+) as run:
+    run.log({"train/loss": 1.0}, step=1)
+```
+
+SwanLab 会打印本次实验在 `swanlab-offline` 下的 `run-...` 目录。记下这条完整路径。需要上传时，先挂载 Drive 并登录 SwanLab，再运行下面的代码，将这次离线实验同步到配置的项目。
+
+```python
+swanlab.sync(
+    "这里填入 run-... 目录的完整路径",
+    settings=swanlab.Settings(
+        project=swanlab.Settings.Project(workspace=swanlab_config.workspace, name=swanlab_config.project),
+    ),
+)
+```
+
+续训时仍需另外加载 Drive 上的模型检查点。 [同步命令与 Python 用法](https://docs.swanlab.cn/api/cli-swanlab-sync.html)

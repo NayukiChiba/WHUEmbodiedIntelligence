@@ -39,7 +39,7 @@ export default defineConfig({
             { text: '部署总览', link: '/deployment/colab' },
             { text: '在 VS Code 连接 Colab GPU', link: '/deployment/colab/connect-gpu' },
             { text: '挂载 Google Drive', link: '/deployment/colab/mount-drive' },
-            { text: '登录 W&B', link: '/deployment/colab/wandb' },
+            { text: '用 SwanLab 记录实验', link: '/deployment/colab/swanlab' },
             { text: '跑通保存和断点续训', link: '/deployment/colab/resume-training' },
             { text: '接入正式机器人训练', link: '/deployment/colab/robot-training' }
           ]
