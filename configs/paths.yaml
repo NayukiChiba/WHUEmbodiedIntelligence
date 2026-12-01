@@ -1,0 +1,2 @@
+config_dir: configs
+env_file: .env

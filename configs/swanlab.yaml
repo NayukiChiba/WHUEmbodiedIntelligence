@@ -1,0 +1,3 @@
+workspace: "NayukiChiba"
+project: "WHU-Embodied-Intelligence"
+check_experiment_name: "colab-log-check"
