@@ -3,7 +3,7 @@
 ## 选择并验证 GPU
 
 1. 安装或更新 Google 官方的 **Colab** 扩展（`Google.colab`），按提示安装 **Jupyter** 扩展。
-2. 在本地打开一个 `.ipynb` 文件。可以先新建 `colab-dev.ipynb`。在右上角选择 **Select Kernel → Colab → New Colab Server**，登录 Google 账号，选择可用的 GPU 运行时。
+2. 在 VS Code 中打开仓库里的 `tests/colab/test_gpu.ipynb`。在右上角选择 **Select Kernel → Colab → New Colab Server**，登录 Google 账号，选择可用的 GPU 运行时。
 3. 运行下面的 cell。确认 `nvidia-smi` 列出了 GPU，而且 PyTorch 能访问 CUDA。如果没有分配到 GPU，重新检查 kernel 选择和账号可用额度。 [官方扩展安装页](https://marketplace.visualstudio.com/items?itemName=Google.colab) · [官方扩展使用指南](https://github.com/googlecolab/colab-vscode/wiki/User-Guide)
 
 ```python

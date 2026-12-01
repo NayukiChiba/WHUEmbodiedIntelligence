@@ -2,6 +2,8 @@
 
 ## 挂载并验证写入
 
+在 VS Code 中打开 `tests/colab/test_drive_mount.ipynb`，为这个 notebook 选择 Colab kernel，再运行其中的单元格。
+
 在 VS Code 命令面板执行 **Colab: Mount Google Drive to Server...**，运行扩展插入的 cell 并按提示授权。也可以手动运行下面的 cell。授权后建立实验目录，并做一次写入和读回测试。若扩展里无法完成授权，先更新扩展并重连。如果仍失败，可以在网页版 Colab 打开同一个 notebook 文件，在网页所连接的运行时完成挂载和调试。随后回到 VS Code 时再次检查所连接的运行时及挂载状态。 [Drive 挂载说明](https://github.com/googlecolab/colab-vscode/wiki/User-Guide#mounting-google-drive)
 
 ```python

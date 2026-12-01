@@ -1,6 +1,6 @@
 # 跑通保存和断点续训
 
-先完成 [GPU 连接](./connect-gpu.md)、[Drive 挂载](./mount-drive.md)和 [W&B 登录](./wandb.md)。本页的示例使用挂载单元格定义的 `runs_root` 作为保存位置。
+先完成 [GPU 连接](./connect-gpu.md)、[Drive 挂载](./mount-drive.md)和 [W&B 登录](./wandb.md)。在运行续训示例的 notebook 中先执行挂载单元格，示例会使用该单元格定义的 `runs_root` 作为保存位置。
 
 ## 首次运行并保存检查点
 
