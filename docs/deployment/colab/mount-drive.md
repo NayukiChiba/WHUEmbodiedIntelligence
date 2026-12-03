@@ -34,3 +34,5 @@ print(runs_root)
 ## 保存日志和权重
 
 项目源码放在 `/content/code/WHUEmbodiedIntelligence/`，临时文件和频繁读写的数据使用 `/content` 的运行目录。持久产物归档到 `/content/drive/MyDrive/WHUEmbodiedIntelligence/`。正式实验按 run 建目录，定期把检查点和 CSV 或 TensorBoard 日志批量同步到 Drive。不同随机种子和对照组各用自己的目录，目录里保存实际使用的配置和 Git 提交号。训练输出不要等到会话结束时才首次同步。 [Colab Drive I/O 说明](https://research.google.com/colaboratory/faq.html)
+
+`.env` 和 Python 虚拟环境保留在运行时本地。Drive 只归档检查点、日志、仿真与训练配置快照及依赖版本清单。更换运行时后重新创建环境，并从 Colab Secrets、隐藏输入或新运行时的本地 `.env` 提供凭据。
