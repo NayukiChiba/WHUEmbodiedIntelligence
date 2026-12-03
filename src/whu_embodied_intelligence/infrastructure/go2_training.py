@@ -92,8 +92,10 @@ def train_mjlab_go2(
             with suppress(OSError):
                 run.output.rmdir()
             raise
-    dump_yaml(run.output / "params" / "env.yaml", asdict(env_cfg))
-    dump_yaml(run.output / "params" / "agent.yaml", asdict(agent_cfg))
+    env_snapshot = asdict(env_cfg)
+    agent_snapshot = asdict(agent_cfg)
+    dump_yaml(run.output / "params" / "env.yaml", env_snapshot)
+    dump_yaml(run.output / "params" / "agent.yaml", agent_snapshot)
     direct_url = distribution("unitree-rl-mjlab").read_text("direct_url.json")
     plan_snapshot = asdict(plan)
     noise_snapshot = plan_snapshot.pop("gyroscope")
@@ -148,6 +150,8 @@ def train_mjlab_go2(
         metrics_config = {
             **plan_snapshot,
             **noise_snapshot,
+            "env": env_snapshot,
+            "agent": agent_snapshot,
             "start_iteration": start_iteration,
             "start_env_steps": start_steps,
             "parent_run_id": parent_run_id,

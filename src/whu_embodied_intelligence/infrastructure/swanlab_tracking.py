@@ -2,16 +2,30 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING
 
 from rsl_rl.utils.log_writer import LogWriter
 
 if TYPE_CHECKING:
     from swanlab.sdk.internal.run import Run
+
+
+def _serialize_config_value(value: object) -> object:
+    """将框架配置中的 Python 对象表示为稳定的实验参数值。"""
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, (FunctionType, type)):
+        return f"{value.__module__}.{value.__qualname__}"
+    if isinstance(value, slice):
+        return [value.start, value.stop, value.step]
+    return str(value)
 
 
 @dataclass(frozen=True)
@@ -66,7 +80,7 @@ class SwanLabTracking:
             name=name,
             mode=mode,
             log_dir=str(output / "swanlab"),
-            config=config,
+            config=json.loads(json.dumps(config, default=_serialize_config_value)),
             settings=swanlab.Settings(interactive=False),
             on_online_error="offline",
         ) as run:
