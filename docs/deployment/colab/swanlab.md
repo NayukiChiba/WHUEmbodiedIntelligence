@@ -14,9 +14,9 @@
 
 ## 在 Colab 登录
 
-在 `configs/swanlab.yaml` 中填写项目的工作空间和名称。参考 `.env.example`，在 `.env` 中设置 `SWANLAB_API_KEY`。`configs` 显式加载并导出 `swanlab_config`。加载器以 YAML 为默认值，允许 `.env` 和进程环境变量覆盖。API Key 通过 `read_secret()` 从进程环境或 `configs/paths.yaml` 指定的 dotenv 文件读取。修改配置后重启 notebook kernel。临时切换项目时可用 `WHU_SWANLAB_WORKSPACE` 和 `WHU_SWANLAB_PROJECT` 覆盖 YAML，也可以用 `WHU_SWANLAB_CHECK_EXPERIMENT_NAME` 覆盖测试实验名称。
+项目名由 `configs/swanlab.yaml` 管理。参考 `.env.example`，在本地 `.env` 或进程环境中提供个人工作空间 `WHU_SWANLAB_WORKSPACE` 和密钥 `SWANLAB_API_KEY`。`configs` 加载工作空间，`read_secret()` 读取密钥，dotenv 文件的位置由 `configs/paths.yaml` 指定。临时切换项目或测试实验名称时可分别设置 `WHU_SWANLAB_PROJECT` 和 `WHU_SWANLAB_CHECK_EXPERIMENT_NAME`。
 
-确认 Colab 已读取项目代码，并把当前工作目录切到远端的仓库根目录，例如用 `%cd /content/code/WHUEmbodiedIntelligence`。本地 `.env` 已被 Git 忽略，克隆项目时不会同步。请在 YAML 配齐工作空间和项目名。运行时没有读到密钥时，登录单元格会打开隐藏输入框。 [SwanLab 登录 API](https://docs.swanlab.cn/api/py-login.html)
+确认 Colab 已读取项目代码，并把当前工作目录切到远端的仓库根目录，例如用 `%cd /content/code/WHUEmbodiedIntelligence`。在远端的 `.env` 中配置工作空间，修改后重启 kernel。运行时没有读到密钥时，登录单元格会打开隐藏输入框。 [SwanLab 登录 API](https://docs.swanlab.cn/api/py-login.html)
 
 ```python
 from getpass import getpass
@@ -26,7 +26,9 @@ import swanlab
 from configs import paths, read_secret, swanlab_config
 
 if not (swanlab_config.workspace and swanlab_config.project):
-    raise ValueError("请在 configs/swanlab.yaml 中填写 workspace 和 project")
+    raise ValueError(
+        "请设置 WHU_SWANLAB_WORKSPACE，并在 configs/swanlab.yaml 中配置项目名"
+    )
 
 api_key = read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
 if not api_key:
@@ -41,18 +43,11 @@ swanlab.login(api_key=api_key, save=False)
 
 ### 配置读取报 JSONDecodeError
 
-SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。请在 `configs/swanlab.yaml` 设置项目名和工作空间，环境覆盖值使用 `WHU_SWANLAB_PROJECT` 和 `WHU_SWANLAB_WORKSPACE`。如果从旧版配置迁移，更新本地与 Colab 的 `.env`，清除已导出的旧变量，再重启 notebook kernel。
+SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。项目名在 `configs/swanlab.yaml` 中维护，临时覆盖用 `WHU_SWANLAB_PROJECT`。如果从旧版配置迁移，更新本地与 Colab 的 `.env`，清除已导出的旧变量，再重启 notebook kernel。
 
 ## 记录 Go2 PPO 正式训练 {#go2-ppo-swanlab}
 
-从 `main.ipynb` 开始训练时，按准备单元格在独立 Go2 环境安装 SwanLab。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。在 **Colab 克隆出来的仓库根目录** 的 `.env` 填写 `SWANLAB_API_KEY`，或者在启动训练前通过隐藏输入把密钥放到 kernel 环境变量中，让训练进程继承它。 [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
-
-```python
-import os
-from getpass import getpass
-
-os.environ["SWANLAB_API_KEY"] = getpass("SwanLab API Key: ").strip()
-```
+打开 `notebooks/colab/main.ipynb`。在 Colab 的 **Secrets** 中添加 `WHU_SWANLAB_WORKSPACE` 和 `SWANLAB_API_KEY`，并授予当前 Notebook 访问权限。「准备工作」会在独立 Go2 环境安装 SwanLab，用 Colab SDK 读取 Secrets，再由训练进程继承配置。也可以在远端源码目录的 `.env` 中配置两项。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。 [Colab Secrets SDK](https://github.com/googlecolab/colabtools/blob/main/google/colab/userdata.py) · [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
 
 每次 PPO 训练与续训都建立 SwanLab 实验，同时保存原始 TensorBoard 事件。实验记录 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际指标。默认同步到私有项目。缺少密钥或云端暂不可用时，SDK 会保留离线记录。可用 `--swanlab-mode offline` 或 `WHU_SWANLAB_TRAINING_MODE=offline` 显式选择离线记录，联网后同步。
 

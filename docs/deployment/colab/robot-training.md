@@ -4,15 +4,19 @@
 
 ## 验证 Go2 基线（M1.2） {#go2-baseline}
 
-在 VS Code 打开项目根目录的 `main.ipynb`，选择 Colab T4 kernel。「准备工作」默认从 `/content/code/WHUEmbodiedIntelligence` 读取已有项目。源码目录另有安排时，修改 `project_dir`，然后运行准备工作并授权 Drive。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md)
+在 Colab 网页或 VS Code 打开 `notebooks/colab/main.ipynb`，选择 T4 GPU。首次使用时在 Colab Secrets 中添加 `WHU_SWANLAB_WORKSPACE` 和 `SWANLAB_API_KEY`，授予 Notebook 访问权限，再按顺序运行「准备工作」并授权 Drive。准备工作会读取 Secrets 并检查 CUDA。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md) · [SwanLab 配置](./swanlab.md#go2-ppo-swanlab)
 
-准备工作用 uv 将 Unitree 基线安装到 `/content/py-env/WHUEmbodiedIntelligence`。环境目录名取自项目目录名，同一运行时内的多个项目可以各用自己的 Python 环境。运行单元格从 `configs/paths.yaml` 读取产物目录，在 Colab 调用 `main.py go2`，结束后把 `report.json`、`simulation.log` 和依赖清单同步到 Drive。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
+准备工作默认将源码放在 `/content/code/WHUEmbodiedIntelligence`。可以修改 `project_dir` 指定已有源码，或在首次克隆前修改 `project_ref`。uv 将 Unitree 基线和 SwanLab 安装到 `/content/py-env/WHUEmbodiedIntelligence`，在该环境中使用 protobuf 6.33.6 处理两者的依赖冲突。运行单元格从 `configs/paths.yaml` 读取产物目录，在 Colab 调用 `main.py go2`，结束后把 `report.json`、`simulation.log` 和依赖清单同步到 Drive。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
 
 默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看报告中的 GPU 型号、控制步数和张量形状，并在对应 Issue 记录验收结果。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
 
-## PPO 短训与续训（M1.3–M1.4） {#go2-ppo-smoke}
+## PPO 训练与续训 {#go2-ppo-smoke}
 
-在 `main.ipynb` 中运行「M1 PPO 短训」，然后运行「从 Drive 验证策略并恢复训练」。短训的默认参数来自 `configs/go2_training.yaml`，在线日志目标与运行模式来自 `configs/swanlab.yaml`。使用独立 Go2 环境的终端也可从仓库根目录执行以下命令。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
+执行 `notebooks/colab/main.ipynb` 的「准备工作」，然后在「PPO 训练与续训」中设置本次参数。默认选择 `go2_baseline_audit`，在 T4 上执行一次基线 PPO 更新。设 `experiment` 为 `None` 时使用 `configs/go2_training.yaml` 的默认训练规模。`iterations` 留空时沿用 YAML 的更新次数。在线日志目标与运行模式来自 `configs/swanlab.yaml`。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
+
+从头训练时将 `resume_checkpoint` 留为 `None`。恢复训练时带上同一实验配置，把它设为 Notebook 上一次打印的 Drive 检查点路径。切换 Colab 会话后，重新执行准备单元格并挂载 Drive，再运行同一个训练单元格。每段执行完都会显示起止环境步数、Drive 检查点和 SwanLab 实验信息。
+
+也可从仓库根目录执行下面的命令，复跑 M1 的 10 次更新、无界面推理和 3 次续训。
 
 ```bash
 run_dir=outputs/runs/go2-ppo

@@ -48,7 +48,9 @@ class SwanLabTracking:
         if self.mode not in {"online", "offline"}:
             raise ValueError(f"未知 SwanLab 训练记录模式：{self.mode}")
         if not (self.workspace and self.project):
-            raise ValueError("请在 configs/swanlab.yaml 中填写 workspace 和 project")
+            raise ValueError(
+                "请设置 WHU_SWANLAB_WORKSPACE，并在 configs/swanlab.yaml 中配置项目名"
+            )
 
     @contextmanager
     def start(

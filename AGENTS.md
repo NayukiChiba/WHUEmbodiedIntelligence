@@ -20,6 +20,10 @@
 | 技能 | 适用事项 |
 | --- | --- |
 | [SwanLab Skill](.agent/skills/swanlab-skill/SKILL.md) | 用 SDK 记录实验，用 CLI 查询指标及日志，以及绘制和比较实验曲线 |
+| [Kaggle CLI](.agent/skills/kaggle-cli/SKILL.md) | 登录 Kaggle、提交和监控 Notebook、下载检查点与日志 |
+| [Kaggle Hackathon Judging](.agent/skills/kaggle-skills/hackathon-judging/SKILL.md) | 审阅和评估 Kaggle Hackathon 作品 |
+| [Kaggle Standardized Agent Exam](.agent/skills/kaggle-skills/kaggle-standardized-agent-exam/SKILL.md) | 参加 Kaggle Agent 标准化评测 |
+| [Kaggle Benchmarks](.agent/skills/kaggle-skills/write-kaggle-benchmarks/SKILL.md) | 编写、运行和管理 Kaggle Benchmark 任务 |
 
 ## 项目结构
 
@@ -44,6 +48,9 @@ docs/
 ├── requirements/         # 赛道、实验要求、进度和提交规范
 ├── deployment/           # 云端环境、日志和续训操作指南
 └── .vitepress/           # 站点配置与文档导航
+notebooks/
+├── colab/                # Colab Go2 训练与续训入口
+└── kaggle/               # Kaggle 训练与 Notebook 版本提交入口
 tests/
 ├── colab/                # GPU 和 Google Drive 验证 notebook
 └── swanlab/              # 实验登录及指标上传验证 notebook
@@ -58,7 +65,7 @@ tests/
 - 运行参数按职责分别写入模块 YAML。字段和非敏感默认值在 YAML 中维护。给现有模块新增字段时编辑对应的 YAML。
 - `configs/__init__.py` 负责加载和公开导出。调用方直接使用 `from configs import paths` 或导入对应模块的 `*_config`。
 - 配置目录、dotenv 文件和公共路径由 `configs/paths.yaml` 管理，相对路径基于仓库根目录解析。
-- 模块参数按默认 YAML、选定的实验 YAML、`.env`、进程环境变量和显式启动参数的顺序覆盖。API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。提交 notebook 前检查源代码和输出中的凭据。
+- 模块参数按默认 YAML、选定的实验 YAML、`.env`、进程环境变量和显式启动参数的顺序覆盖。个人账号和 API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。提交 notebook 前检查源代码和输出中的个人信息及凭据。
 
 ## 开发与验证
 
