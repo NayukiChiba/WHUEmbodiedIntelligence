@@ -43,6 +43,21 @@ swanlab.login(api_key=api_key, save=False)
 
 SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。请在 `configs/swanlab.yaml` 设置项目名和工作空间，环境覆盖值使用 `WHU_SWANLAB_PROJECT` 和 `WHU_SWANLAB_WORKSPACE`。如果从旧版配置迁移，更新本地与 Colab 的 `.env`，清除已导出的旧变量，再重启 notebook kernel。
 
+## 记录 Go2 PPO 正式训练 {#go2-ppo-swanlab}
+
+从 `main.ipynb` 开始训练时，按准备单元格在独立 Go2 环境安装 SwanLab。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。在 **Colab 克隆出来的仓库根目录** 的 `.env` 填写 `SWANLAB_API_KEY`，或者在启动训练前通过隐藏输入把密钥放到 kernel 环境变量中，让训练进程继承它。 [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
+
+```python
+import os
+from getpass import getpass
+
+os.environ["SWANLAB_API_KEY"] = getpass("SwanLab API Key: ").strip()
+```
+
+训练同时保存原始 TensorBoard 事件，并将 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际 PPO 指标记入私有项目。找不到密钥时，`online` 会提示并改用离线记录。可用 `--swanlab-mode offline` 显式离线记录，或用 `--swanlab-mode disabled` 仅保留 TensorBoard。对应的环境覆盖键是 `WHU_SWANLAB_TRAINING_MODE`。
+
+每段训练的 `run.json` 记录 SwanLab 实验 ID、运行模式和相对日志目录，在线时附实验链接。续训创建一个新的实验，指标步数接续原 PPO 更新索引，并在配置和运行记录中保留上段实验 ID。离线日志放在本次训练目录的 `swanlab/` 下，可用下方同步方式上传。 [PPO 训练与续训](./robot-training.md#go2-ppo-smoke)
+
 ## 发送几条指标做验证
 
 也可以直接打开 `tests/swanlab/test_swanlab.ipynb`，按顺序运行安装、登录和指标上传单元格。
