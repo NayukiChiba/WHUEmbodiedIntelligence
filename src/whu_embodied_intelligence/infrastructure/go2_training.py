@@ -4,7 +4,7 @@ import importlib
 import json
 import sys
 import time
-from contextlib import nullcontext
+from contextlib import nullcontext, suppress
 from dataclasses import asdict
 from importlib.metadata import distribution, version
 from pathlib import Path
@@ -27,14 +27,18 @@ class CheckpointRunner(MjlabOnPolicyRunner):
     """在同一文件系统上完成检查点写入后再替换正式文件。"""
 
     swanlab_run_id: str | None = None
+    model_output: Path | None = None
 
     def save(self, path: str, infos: dict | None = None) -> None:
         """以原子替换保存上游模型、优化器和课程进度。"""
         if self.swanlab_run_id is not None:
             infos = {**(infos or {}), "swanlab_run_id": self.swanlab_run_id}
-        temporary = f"{path}.partial"
-        super().save(temporary, infos)
-        Path(temporary).replace(path)
+        target = Path(path)
+        if self.model_output is not None:
+            target = self.model_output / target.name
+        temporary = target.with_name(target.name + ".partial")
+        super().save(str(temporary), infos)
+        temporary.replace(target)
 
 
 def _write_manifest(output: Path, manifest: dict) -> None:
@@ -79,7 +83,15 @@ def train_mjlab_go2(
     env_cfg.rewards["action_rate_l2"].weight *= plan.action_rate_factor
     configure_gyroscope(env_cfg, plan.gyroscope, noise_seed=plan.seed)
 
+    model_directory = run.model_output or run.output
     run.output.mkdir(parents=True, exist_ok=False)
+    if model_directory != run.output:
+        try:
+            model_directory.mkdir(parents=True, exist_ok=False)
+        except OSError:
+            with suppress(OSError):
+                run.output.rmdir()
+            raise
     dump_yaml(run.output / "params" / "env.yaml", asdict(env_cfg))
     dump_yaml(run.output / "params" / "agent.yaml", asdict(agent_cfg))
     direct_url = distribution("unitree-rl-mjlab").read_text("direct_url.json")
@@ -90,6 +102,7 @@ def train_mjlab_go2(
         **noise_snapshot,
         "device": run.device,
         "output": str(run.output),
+        "model_output": str(model_directory),
         "resume": str(run.resume) if run.resume else None,
         "completed": False,
         "steps_per_env": agent_cfg.num_steps_per_env,
@@ -119,6 +132,7 @@ def train_mjlab_go2(
         runner = CheckpointRunner(
             wrapped, asdict(agent_cfg), str(run.output), run.device
         )
+        runner.model_output = model_directory
         checkpoint_info = None
         if run.resume is not None:
             checkpoint_info = runner.load(str(run.resume), map_location=run.device)
@@ -167,7 +181,7 @@ def train_mjlab_go2(
                     runner.logger.writer.stop()
             training_seconds = time.perf_counter() - started
         end_steps = env.common_step_counter * plan.num_envs
-        checkpoint = run.output / f"model_{runner.current_learning_iteration}.pt"
+        checkpoint = model_directory / f"model_{runner.current_learning_iteration}.pt"
         manifest.update(
             completed=True,
             start_iteration=start_iteration,

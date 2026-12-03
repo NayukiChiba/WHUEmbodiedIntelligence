@@ -22,6 +22,7 @@ def configure_train(parser: argparse.ArgumentParser) -> None:
         help="基线动作变化惩罚的倍率，用于奖励敏感性实验",
     )
     parser.add_argument("--output", type=Path, required=True, help="本分段的新目录")
+    parser.add_argument("--model-output", type=Path, help="本分段的独立检查点目录")
     parser.add_argument("--resume", type=Path, help="上个分段的本项目检查点")
     parser.add_argument(
         "--swanlab-mode",

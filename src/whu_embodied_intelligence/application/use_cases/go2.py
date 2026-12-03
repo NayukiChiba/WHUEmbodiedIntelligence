@@ -48,5 +48,8 @@ def train_go2(run: TrainingRun, train: TrainingBackend) -> dict[str, object]:
         device=run.device,
         output=run.output.expanduser().resolve(),
         resume=run.resume.expanduser().resolve() if run.resume is not None else None,
+        model_output=run.model_output.expanduser().resolve()
+        if run.model_output is not None
+        else None,
     )
     return train(request)
