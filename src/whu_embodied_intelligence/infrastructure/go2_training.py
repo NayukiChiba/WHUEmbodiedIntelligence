@@ -4,6 +4,7 @@ import importlib
 import json
 import sys
 import time
+from contextlib import nullcontext
 from dataclasses import asdict
 from importlib.metadata import distribution, version
 from pathlib import Path
@@ -19,13 +20,18 @@ from mjlab.utils.torch import configure_torch_backends
 from whu_embodied_intelligence.application.ports.go2 import TrainingRun
 
 from .gyroscope import configure_gyroscope
+from .swanlab_tracking import SwanLabLogWriter, SwanLabTracking
 
 
 class CheckpointRunner(MjlabOnPolicyRunner):
     """在同一文件系统上完成检查点写入后再替换正式文件。"""
 
+    swanlab_run_id: str | None = None
+
     def save(self, path: str, infos: dict | None = None) -> None:
         """以原子替换保存上游模型、优化器和课程进度。"""
+        if self.swanlab_run_id is not None:
+            infos = {**(infos or {}), "swanlab_run_id": self.swanlab_run_id}
         temporary = f"{path}.partial"
         super().save(temporary, infos)
         Path(temporary).replace(path)
@@ -37,11 +43,14 @@ def _write_manifest(output: Path, manifest: dict) -> None:
     temporary.replace(output / "run.json")
 
 
-def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
+def train_mjlab_go2(
+    run: TrainingRun, *, tracking: SwanLabTracking | None = None
+) -> dict[str, object]:
     """在 mjlab 上执行分段训练和检查点保存。
 
     Args:
         run: 已经校验的训练计划与运行资源。
+        tracking: 可选的 SwanLab 实验记录配置。
 
     Returns:
         配置、硬件和实际完成步数。
@@ -110,14 +119,46 @@ def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
         runner = CheckpointRunner(
             wrapped, asdict(agent_cfg), str(run.output), run.device
         )
+        checkpoint_info = None
         if run.resume is not None:
-            runner.load(str(run.resume), map_location=run.device)
+            checkpoint_info = runner.load(str(run.resume), map_location=run.device)
             # RSL-RL saves a zero-based index for the last completed update.
             runner.current_learning_iteration += 1
         start_iteration = runner.current_learning_iteration
         start_steps = env.common_step_counter * plan.num_envs
-        started = time.perf_counter()
-        runner.learn(plan.iterations, init_at_random_ep_len=True)
+        parent_run_id = (checkpoint_info or {}).get("swanlab_run_id")
+        metrics_config = {
+            **plan_snapshot,
+            **noise_snapshot,
+            "start_iteration": start_iteration,
+            "start_env_steps": start_steps,
+            "parent_run_id": parent_run_id,
+        }
+        experiment_context = (
+            tracking.start(run.output, metrics_config) if tracking else nullcontext()
+        )
+        with experiment_context as experiment:
+            if experiment is not None:
+                runner.swanlab_run_id = experiment.id
+                runner.cfg["logger"] = {
+                    "class_name": f"{SwanLabLogWriter.__module__}:{SwanLabLogWriter.__name__}",
+                    "experiment": experiment,
+                }
+                manifest["swanlab"] = {
+                    "id": experiment.id,
+                    "mode": experiment.mode,
+                    "directory": str(Path(experiment.dir).relative_to(run.output)),
+                    "url": experiment.url if experiment.mode == "online" else None,
+                    "parent_run_id": parent_run_id,
+                }
+                _write_manifest(run.output, manifest)
+            started = time.perf_counter()
+            try:
+                runner.learn(plan.iterations, init_at_random_ep_len=True)
+            finally:
+                if isinstance(runner.logger.writer, SwanLabLogWriter):
+                    runner.logger.writer.stop()
+            training_seconds = time.perf_counter() - started
         end_steps = env.common_step_counter * plan.num_envs
         checkpoint = run.output / f"model_{runner.current_learning_iteration}.pt"
         manifest.update(
@@ -127,7 +168,7 @@ def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
             start_env_steps=start_steps,
             cumulative_env_steps=end_steps,
             initialization_seconds=started - initializing,
-            training_seconds=time.perf_counter() - started,
+            training_seconds=training_seconds,
             checkpoint=str(checkpoint),
         )
         _write_manifest(run.output, manifest)
