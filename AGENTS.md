@@ -26,6 +26,8 @@
 ```text
 main.py                   # 项目唯一运行入口
 src/whu_embodied_intelligence/
+├── domain/               # Go2 仿真、训练与观测噪声的领域规则
+├── application/          # 应用用例及依赖接口
 ├── api/                  # 组装公开应用操作
 ├── infrastructure/       # 第三方仿真框架适配
 └── launchers/            # CLI、TUI 或 Web 启动适配和 args/ 参数定义
@@ -34,6 +36,7 @@ configs/                  # 按模块维护的运行配置
 ├── _loader.py            # YAML 加载、环境覆盖和路径解析
 ├── paths.yaml            # 配置目录、dotenv 文件和公共路径
 ├── go2_baseline.yaml     # Go2 基线任务、设备和验证参数
+├── go2_training.yaml     # PPO 分段训练及观测噪声参数
 └── swanlab.yaml          # 实验记录的工作空间和项目配置
 docs/
 ├── index.md              # 课程文档首页
