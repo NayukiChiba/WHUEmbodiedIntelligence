@@ -3,7 +3,7 @@
 import importlib
 import json
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from importlib.metadata import distribution, version
 from pathlib import Path
 
@@ -15,26 +15,9 @@ from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
 from mjlab.utils.os import dump_yaml
 from mjlab.utils.torch import configure_torch_backends
 
+from whu_embodied_intelligence.application.ports.go2 import TrainingRun
+
 from .gyroscope import configure_gyroscope
-
-
-@dataclass(frozen=True)
-class TrainingRun:
-    """一次训练分段的任务、资源、种子和噪声配置。"""
-
-    task: str
-    device: str
-    num_envs: int
-    iterations: int
-    seed: int
-    mode: str
-    save_interval: int
-    expand_at_iteration: int
-    std_rad_s: float
-    tau_seconds: float
-    action_rate_factor: float
-    output: Path
-    resume: Path | None
 
 
 class CheckpointRunner(MjlabOnPolicyRunner):
@@ -53,46 +36,47 @@ def _write_manifest(output: Path, manifest: dict) -> None:
     temporary.replace(output / "run.json")
 
 
-def train_go2(run: TrainingRun) -> dict:
-    """执行训练分段，返回配置、硬件和实际完成步数。"""
-    if min(run.num_envs, run.iterations, run.save_interval) < 1:
-        raise ValueError("并行环境数、更新轮次和保存间隔必须大于零")
-    if run.expand_at_iteration < 1 or run.action_rate_factor <= 0:
-        raise ValueError("课程推进轮次和动作变化惩罚倍率必须大于零")
+def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
+    """在 mjlab 上执行分段训练和检查点保存。
 
+    Args:
+        run: 已经校验的训练计划与运行资源。
+
+    Returns:
+        配置、硬件和实际完成步数。
+    """
+    plan = run.plan
     device = torch.device(run.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("当前 Python 无法使用 CUDA")
 
     configure_torch_backends()
     importlib.import_module("src.tasks")
-    env_cfg = load_env_cfg(run.task)
-    agent_cfg = load_rl_cfg(run.task)
-    env_cfg.scene.num_envs = run.num_envs
-    env_cfg.seed = run.seed
-    agent_cfg.seed = run.seed
-    agent_cfg.max_iterations = run.iterations
-    agent_cfg.save_interval = run.save_interval
+    env_cfg = load_env_cfg(plan.task)
+    agent_cfg = load_rl_cfg(plan.task)
+    env_cfg.scene.num_envs = plan.num_envs
+    env_cfg.seed = plan.seed
+    agent_cfg.seed = plan.seed
+    agent_cfg.max_iterations = plan.iterations
+    agent_cfg.save_interval = plan.save_interval
     agent_cfg.logger = "tensorboard"
     agent_cfg.upload_model = False
 
     course = env_cfg.curriculum["command_vel"].params["velocity_stages"]
-    course[-1]["step"] = run.expand_at_iteration * agent_cfg.num_steps_per_env
-    env_cfg.rewards["action_rate_l2"].weight *= run.action_rate_factor
-    configure_gyroscope(
-        env_cfg,
-        mode=run.mode,
-        std_rad_s=run.std_rad_s,
-        tau_seconds=run.tau_seconds,
-        noise_seed=run.seed,
-    )
+    course[-1]["step"] = plan.expand_at_iteration * agent_cfg.num_steps_per_env
+    env_cfg.rewards["action_rate_l2"].weight *= plan.action_rate_factor
+    configure_gyroscope(env_cfg, plan.gyroscope, noise_seed=plan.seed)
 
     run.output.mkdir(parents=True, exist_ok=False)
     dump_yaml(run.output / "params" / "env.yaml", asdict(env_cfg))
     dump_yaml(run.output / "params" / "agent.yaml", asdict(agent_cfg))
     direct_url = distribution("unitree-rl-mjlab").read_text("direct_url.json")
+    plan_snapshot = asdict(plan)
+    noise_snapshot = plan_snapshot.pop("gyroscope")
     manifest = {
-        **asdict(run),
+        **plan_snapshot,
+        **noise_snapshot,
+        "device": run.device,
         "output": str(run.output),
         "resume": str(run.resume) if run.resume else None,
         "completed": False,
@@ -118,10 +102,10 @@ def train_go2(run: TrainingRun) -> dict:
             # RSL-RL saves a zero-based index for the last completed update.
             runner.current_learning_iteration += 1
         start_iteration = runner.current_learning_iteration
-        start_steps = env.common_step_counter * run.num_envs
+        start_steps = env.common_step_counter * plan.num_envs
         started = time.perf_counter()
-        runner.learn(run.iterations, init_at_random_ep_len=True)
-        end_steps = env.common_step_counter * run.num_envs
+        runner.learn(plan.iterations, init_at_random_ep_len=True)
+        end_steps = env.common_step_counter * plan.num_envs
         checkpoint = run.output / f"model_{runner.current_learning_iteration}.pt"
         manifest.update(
             completed=True,

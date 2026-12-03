@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 
 from configs import go2_baseline_config, go2_training_config
+from whu_embodied_intelligence.application.ports.go2 import TrainingRun
+from whu_embodied_intelligence.application.use_cases.go2 import train_go2
+from whu_embodied_intelligence.domain.go2 import GyroscopeNoise, TrainingPlan
 
 
 def run_go2_training(
@@ -19,26 +22,30 @@ def run_go2_training(
 ) -> None:
     """通过公开接口执行一次 PPO 训练或断点恢复。"""
     from whu_embodied_intelligence.infrastructure.go2_training import (
-        TrainingRun,
-        train_go2,
+        train_mjlab_go2,
     )
 
     config = go2_training_config
     result = train_go2(
         TrainingRun(
-            task=go2_baseline_config.task,
+            plan=TrainingPlan(
+                task=go2_baseline_config.task,
+                num_envs=num_envs,
+                iterations=iterations,
+                seed=seed,
+                save_interval=config.save_interval,
+                expand_at_iteration=config.curriculum.expand_at_iteration,
+                action_rate_factor=action_rate_factor,
+                gyroscope=GyroscopeNoise(
+                    mode=mode,
+                    std_rad_s=config.gyroscope.std_rad_s,
+                    tau_seconds=config.gyroscope.tau_seconds,
+                ),
+            ),
             device=device,
-            num_envs=num_envs,
-            iterations=iterations,
-            seed=seed,
-            mode=mode,
-            save_interval=config.save_interval,
-            expand_at_iteration=config.curriculum.expand_at_iteration,
-            std_rad_s=config.gyroscope.std_rad_s,
-            tau_seconds=config.gyroscope.tau_seconds,
-            action_rate_factor=action_rate_factor,
-            output=output.expanduser().resolve(),
-            resume=resume.expanduser().resolve() if resume else None,
-        )
+            output=output,
+            resume=resume,
+        ),
+        train=train_mjlab_go2,
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -1,11 +1,11 @@
 """模拟单个 episode 内的陀螺仪固定零偏或一阶 Gauss–Markov 漂移。"""
 
-import math
-
 import torch
 from mjlab.envs import ManagerBasedRlEnv, ManagerBasedRlEnvCfg
 from mjlab.envs.mdp import builtin_sensor
 from mjlab.managers import ObservationTermCfg
+
+from whu_embodied_intelligence.domain.go2 import GyroscopeNoise
 
 
 class GyroscopeBias:
@@ -14,10 +14,12 @@ class GyroscopeBias:
     def __init__(self, cfg: ObservationTermCfg, env: ManagerBasedRlEnv) -> None:
         self._env = env
         self._step = env.common_step_counter
-        self._mode = cfg.params["mode"]
-        self._std = cfg.params["std_rad_s"]
-        self._rho = math.exp(-env.step_dt / cfg.params["tau_seconds"])
-        self._innovation_std = self._std * math.sqrt(1 - self._rho**2)
+        noise = GyroscopeNoise(
+            cfg.params["mode"], cfg.params["std_rad_s"], cfg.params["tau_seconds"]
+        )
+        self._mode = noise.mode
+        self._std = noise.std_rad_s
+        self._rho, self._innovation_std = noise.drift_coefficients(env.step_dt)
         self._rng = torch.Generator(device=env.device)
         self._rng.manual_seed(cfg.params["noise_seed"])
         sensor = builtin_sensor(env, cfg.params["sensor_name"])
@@ -48,27 +50,24 @@ class GyroscopeBias:
 
 
 def configure_gyroscope(
-    cfg: ManagerBasedRlEnvCfg,
-    *,
-    mode: str,
-    std_rad_s: float,
-    tau_seconds: float,
-    noise_seed: int,
+    cfg: ManagerBasedRlEnvCfg, noise: GyroscopeNoise, *, noise_seed: int
 ) -> None:
-    """修改 Actor 观测项，并沿用原有白噪声和特征排列。"""
-    if mode == "baseline":
+    """修改 Actor 观测项，并沿用原有白噪声和特征排列。
+
+    Args:
+        cfg: 待修改的 mjlab 环境配置。
+        noise: 已校验的陀螺仪零偏模型。
+        noise_seed: 独立于框架随机流的噪声种子。
+    """
+    if noise.mode == "baseline":
         return
-    if mode not in {"fixed", "drift"}:
-        raise ValueError(f"未知陀螺仪噪声模式：{mode}")
-    if std_rad_s < 0 or tau_seconds <= 0:
-        raise ValueError("零偏标准差必须非负，相关时间必须大于零")
 
     term = cfg.observations["actor"].terms["base_ang_vel"]
     term.func = GyroscopeBias
     term.params = {
         **term.params,
-        "mode": mode,
-        "std_rad_s": std_rad_s,
-        "tau_seconds": tau_seconds,
+        "mode": noise.mode,
+        "std_rad_s": noise.std_rad_s,
+        "tau_seconds": noise.tau_seconds,
         "noise_seed": noise_seed,
     }

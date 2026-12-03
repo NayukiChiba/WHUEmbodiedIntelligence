@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from configs import go2_training_config
+from whu_embodied_intelligence.domain.go2 import GYROSCOPE_MODES
 
 
 def configure_train(parser: argparse.ArgumentParser) -> None:
@@ -13,9 +14,7 @@ def configure_train(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--num-envs", type=int, default=defaults.num_envs)
     parser.add_argument("--iterations", type=int, default=defaults.iterations)
     parser.add_argument("--seed", type=int, default=defaults.seed)
-    parser.add_argument(
-        "--mode", choices=("baseline", "fixed", "drift"), default=defaults.mode
-    )
+    parser.add_argument("--mode", choices=GYROSCOPE_MODES, default=defaults.mode)
     parser.add_argument(
         "--action-rate-factor",
         type=float,
