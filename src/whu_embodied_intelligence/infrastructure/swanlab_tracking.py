@@ -37,11 +37,14 @@ class SwanLabTracking:
             raise ValueError("请在 configs/swanlab.yaml 中填写 workspace 和 project")
 
     @contextmanager
-    def start(self, output: Path, config: dict[str, object]) -> Iterator[Run]:
+    def start(
+        self, output: Path, *, name: str, config: dict[str, object]
+    ) -> Iterator[Run]:
         """在训练输出目录打开并结束一个 SwanLab 实验。
 
         Args:
             output: 当前训练分段的产物目录。
+            name: 由训练任务和本分段信息生成的实验显示名称。
             config: 可公开给该私有实验的非敏感训练参数。
 
         Yields:
@@ -60,7 +63,7 @@ class SwanLabTracking:
             workspace=self.workspace,
             project=self.project,
             public=False,
-            name=f"{output.parent.name}-{output.name}",
+            name=name,
             mode=mode,
             log_dir=str(output / "swanlab"),
             config=config,
