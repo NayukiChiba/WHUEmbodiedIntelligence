@@ -10,6 +10,21 @@
 
 默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看报告中的 GPU 型号、控制步数和张量形状，并在对应 Issue 记录验收结果。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
 
+## PPO 短训与续训（M1.3–M1.4） {#go2-ppo-smoke}
+
+在 `main.ipynb` 中运行「M1 PPO 短训」，然后运行「从 Drive 验证策略并恢复训练」。短训的默认参数来自 `configs/go2_training.yaml`。使用独立 Go2 环境的终端也可从仓库根目录执行以下命令。
+
+```bash
+run_dir=$(mktemp -d /content/go2-runs/go2-ppo.XXXXXX)
+python main.py train --output "$run_dir/first"
+python main.py go2 --checkpoint "$run_dir/first/model_9.pt" \
+  --output "$run_dir/inference.json"
+python main.py train --iterations 3 --resume "$run_dir/first/model_9.pt" \
+  --output "$run_dir/resume"
+```
+
+这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录，输出包括 `run.json`、`params/`、原始 TensorBoard 日志与 `model_*.pt`。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
+
 ## 接入完整训练
 
 - **安装与环境验证**。确定机器人、仿真器和训练框架后，按所选版本支持的 Python、PyTorch、CUDA 环境安装。先在 Colab 用少量并行环境跑无界面仿真（headless），完成一次 reset、若干步 rollout，以及一次策略更新，再扩大训练规模。
