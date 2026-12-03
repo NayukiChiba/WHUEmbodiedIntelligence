@@ -43,10 +43,14 @@ def load_paths(filename: str) -> _Config:
     return _freeze(_resolve_paths(_read_yaml(path), project_root))
 
 
-def load_config(filename: str, *, paths: _Config) -> _Config:
-    """从配置指定的目录加载一个模块的 YAML，并应用环境覆盖值。"""
+def load_config(
+    filename: str, *, paths: _Config, overlay: Path | None = None
+) -> _Config:
+    """加载模块 YAML，合并可选的实验参数后应用环境变量。"""
     path = paths.config_dir / filename
     defaults = _read_yaml(path)
+    if overlay is not None:
+        defaults = _merge_config(defaults, _read_yaml(overlay))
     environment = _read_environment(paths.env_file)
     prefix = f"WHU_{path.stem.upper()}"
     return _freeze(_apply_environment(defaults, environment, prefix))
@@ -61,6 +65,19 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     values = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(values, dict):
         raise ValueError(f"{path.name} 的顶层必须是配置映射")
+    return values
+
+
+def _merge_config(
+    defaults: dict[str, Any], overrides: dict[str, Any]
+) -> dict[str, Any]:
+    values = defaults.copy()
+    for name, override in overrides.items():
+        default = defaults.get(name)
+        if isinstance(default, dict) and isinstance(override, dict):
+            values[name] = _merge_config(default, override)
+        else:
+            values[name] = override
     return values
 
 
