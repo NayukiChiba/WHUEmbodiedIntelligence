@@ -4,40 +4,11 @@
 
 ## 验证 Go2 基线（M1.2） {#go2-baseline}
 
-### 在 Colab 安装训练环境
+在 VS Code 打开项目根目录的 `main.ipynb`，选择 Colab T4 kernel。「准备工作」默认从 `/content/code/WHUEmbodiedIntelligence` 读取已有项目。源码目录另有安排时，修改 `project_dir`，然后运行准备工作并授权 Drive。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md)
 
-确认 VS Code 已连上 Colab T4，运行时中可执行 `uv --version`。在新的运行时中，运行下列单元格。安装当前的 Unitree 上游代码即可，保留实际使用的提交记录供复现。 [GPU 连接](./connect-gpu.md) · [Unitree 安装指南](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
+准备工作用 uv 将 Unitree 基线安装到 `/content/py-env/WHUEmbodiedIntelligence`。环境目录名取自项目目录名，同一运行时内的多个项目可以各用自己的 Python 环境。运行单元格在 `/content/go2-runs/` 下调用 `main.py go2`，结束时把本次的 `report.json`、`simulation.log` 和 `requirements.txt` 复制到 Drive。源码、虚拟环境及运行目录各自独立，均位于 Colab 的临时磁盘 `/content`。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
 
-~~~bash
-%%bash
-set -euo pipefail
-
-git clone --depth=1 https://github.com/unitreerobotics/unitree_rl_mjlab.git /content/unitree_rl_mjlab
-uv venv --python 3.13 /content/go2-env
-uv --no-config pip install --python /content/go2-env/bin/python --torch-backend cu128 \
-  /content/unitree_rl_mjlab python-dotenv
-~~~
-
-### 启动仿真并保存结果
-
-在训练环境中，从项目根目录运行 `python main.py go2`。下面的单元格会把实际使用的上游提交、运行日志和 JSON 报告一起存到 Drive。若项目或 Drive 使用了自定义路径，修改 `cd` 与 `archive`。 [Drive 挂载](./mount-drive.md)
-
-~~~bash
-%%bash
-set -euo pipefail
-
-cd /content/WHUEmbodiedIntelligence
-archive=/content/drive/MyDrive/WHUEmbodiedIntelligence/runs
-run_dir=$(mktemp -d "$archive/go2-baseline.XXXXXX")
-git -C /content/unitree_rl_mjlab rev-parse HEAD > "$run_dir/upstream-commit.txt"
-
-/content/go2-env/bin/python main.py go2 --output "$run_dir/report.json" \
-  2>&1 | tee "$run_dir/simulation.log"
-
-printf '验收产物目录：%s\n' "$run_dir"
-~~~
-
-默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看 `report.json`，确认设备为 `cuda:0` 且 GPU 型号含 `T4`。报告包含实际依赖版本、观测和动作形状，以及各步奖励。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
+默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看报告中的 GPU 型号、控制步数和张量形状，并在对应 Issue 记录验收结果。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
 
 ## 接入完整训练
 

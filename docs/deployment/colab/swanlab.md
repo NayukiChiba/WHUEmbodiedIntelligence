@@ -16,7 +16,7 @@
 
 在 `configs/swanlab.yaml` 中填写项目的工作空间和名称。参考 `.env.example`，在 `.env` 中设置 `SWANLAB_API_KEY`。`configs` 显式加载并导出 `swanlab_config`。加载器以 YAML 为默认值，允许 `.env` 和进程环境变量覆盖。API Key 通过 `read_secret()` 从进程环境或 `configs/paths.yaml` 指定的 dotenv 文件读取。修改配置后重启 notebook kernel。临时切换项目时可用 `WHU_SWANLAB_WORKSPACE` 和 `WHU_SWANLAB_PROJECT` 覆盖 YAML，也可以用 `WHU_SWANLAB_CHECK_EXPERIMENT_NAME` 覆盖测试实验名称。
 
-确认 Colab 已读取项目代码，并把当前工作目录切到远端的仓库根目录，例如用 `%cd /content/WHUEmbodiedIntelligence`。本地 `.env` 已被 Git 忽略，克隆项目时不会同步。请在 YAML 配齐工作空间和项目名。运行时没有读到密钥时，登录单元格会打开隐藏输入框。 [SwanLab 登录 API](https://docs.swanlab.cn/api/py-login.html)
+确认 Colab 已读取项目代码，并把当前工作目录切到远端的仓库根目录，例如用 `%cd /content/code/WHUEmbodiedIntelligence`。本地 `.env` 已被 Git 忽略，克隆项目时不会同步。请在 YAML 配齐工作空间和项目名。运行时没有读到密钥时，登录单元格会打开隐藏输入框。 [SwanLab 登录 API](https://docs.swanlab.cn/api/py-login.html)
 
 ```python
 from getpass import getpass
