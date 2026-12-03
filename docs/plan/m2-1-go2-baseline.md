@@ -6,11 +6,11 @@
 
 原始快照来自 M1 归档 `m1-go2-f9be858-swanlab.tar.gz` 的首次训练。项目提交为 `f9be858e0b59d703cf5dc7015cd7bbae19b95a17`，Unitree 基线提交为 `f954f6e28d214153a340e43e475853cbcc16df88`。导出环境为 Tesla T4、Python 3.13.16、PyTorch 2.9.1+cu128、CUDA 12.8、mjlab 1.6.0、MuJoCo 和 MuJoCo-Warp 3.11.0、Warp 1.19.0 以及 RSL-RL 5.4.2。 [Unitree 基线](https://github.com/unitreerobotics/unitree_rl_mjlab/tree/f954f6e28d214153a340e43e475853cbcc16df88) · [M1 进展](./m1-progress.md)
 
-启动训练时，框架会将应用覆盖后的参数写到本次产物目录下的 `params/`。这份记录使用种子 42、64 个并行环境、每轮每环境 24 步和 10 次 PPO 更新。原始 YAML 用于对照实际运行参数，运行时配置通过项目入口从已注册任务重新生成。 [环境快照](/m2-1/params/env.yaml) · [PPO 快照](/m2-1/params/agent.yaml)
+M2.1 在新 T4 上用项目提交 `3b5509ffc2f3e4e6f53300ca6e2ac1ffab3c98cc` 再导出一次。种子 42、64 个环境、每轮每环境 24 步，共完成 1 次 PPO 更新和 1,536 个环境步。新 `env.yaml` 与 M1 逐字节一致，`agent.yaml` 仅将 `max_iterations` 从 10 改为 1。下方链接对应这次导出的配置。原始 YAML 用于核对实际参数，运行时配置通过项目入口从已注册任务重新生成。 [环境快照](/m2-1/params/env.yaml) · [PPO 快照](/m2-1/params/agent.yaml)
 
 ```bash
 python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
-  --iterations 10 --swanlab-mode offline --output /content/go2-runs/m2-1-baseline
+  --iterations 1 --swanlab-mode disabled --output /content/go2-runs/m2-1-baseline
 ```
 
 ## 观测、动作与终止
@@ -71,4 +71,23 @@ python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
 
 上游平地任务关闭地形课程，保留速度指令课程。开始时 x、y、yaw 范围分别为 `[-0.5, 1.0]` m/s、`[-0.5, 0.5]` m/s、`[-1, 1]` rad/s。扩展阶段将 x、y 改为 `[-1, 2]` 和 `[-1, 1]` m/s，yaw 仍为 `[-1, 1]` rad/s。重置时按 `common_step_counter` 检查阶段，新的范围用于之后的指令采样。 [基线任务与事件配置](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/f954f6e28d214153a340e43e475853cbcc16df88/src/tasks/velocity/velocity_env_cfg.py) · [课程触发实现](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/f954f6e28d214153a340e43e475853cbcc16df88/src/tasks/velocity/mdp/curriculums.py#L62-L80)
 
-上游的扩展门槛为 120,000 个单环境控制步，即 5,000 次更新乘每轮 24 步。项目默认将门槛设为 300 次更新，即 7,200 个单环境控制步。在 64 个并行环境下，等价的累计环境步为 460,800。上游 PPO 的更新上限和保存间隔为 10,001 和 100，M1 快照对应 10 和 5。基线模式保留 Actor 原有观测噪声，动作变化奖励的倍率 1.0 对应上游权重 −0.05。 [上游 PPO 默认参数](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/f954f6e28d214153a340e43e475853cbcc16df88/src/tasks/velocity/config/go2/rl_cfg.py)
+上游的扩展门槛为 120,000 个单环境控制步，即 5,000 次更新乘每轮 24 步。项目默认将门槛设为 300 次更新，即 7,200 个单环境控制步。在 64 个并行环境下，等价的累计环境步为 460,800。上游 PPO 的更新上限和保存间隔为 10,001 和 100，M1 分别设为 10 和 5。M2.1 取证时将更新上限设为 1。基线模式保留 Actor 原有观测噪声，动作变化奖励的倍率 1.0 对应上游权重 −0.05。 [上游 PPO 默认参数](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/f954f6e28d214153a340e43e475853cbcc16df88/src/tasks/velocity/config/go2/rl_cfg.py)
+
+## Colab T4 短仿真验收
+
+使用项目提交 `a175a51`，在种子 42、2 个并行环境上分别执行 5 步零动作和 5 步 M1 策略推理。从 M1 归档的 `first/model_9.pt` 提取检查点到运行目录，即可复现这两组。 [运行时布局](/m2-1/layout.json) · [零动作记录](/m2-1/zero-action.json) · [策略推理记录](/m2-1/checkpoint-policy.json)
+
+```bash
+python main.py go2 --device cuda:0 --audit --output zero-action.json
+python main.py go2 --device cuda:0 --audit \
+  --checkpoint ./model_9.pt --output checkpoint-policy.json
+```
+
+记录的 `step` 来自仿真的 `common_step_counter`。零动作组从 1 到 5，M1 检查点加载后恢复到 240，因此策略组记录 241 到 245。速度指令、机身速度、相邻动作差及奖励来自同一次奖励计算，采集发生在重置和指令更新之前。表中线速度误差为水平分量差的 L2 范数，偏航误差为偏航角速度差的绝对值。 [mjlab 控制步实现](https://github.com/mujocolab/mjlab/blob/v1.6.0/src/mjlab/envs/manager_based_rl_env.py#L394-L458)
+
+| 样本 | 水平速度误差 m/s | 偏航误差 rad/s | 动作差 L2 范数 | 线速度奖励 | 偏航奖励 | 动作变化惩罚 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 零动作，步 1，环境 0 | 0.28591 | 0.73945 | 0 | 0.0121540 | 0.00669916 | 0 |
+| M1 策略，步 241，环境 0 | 0.29097 | 0.76313 | 0.95867 | 0.0120476 | 0.00622565 | −0.00091904 |
+
+两组共 20 个环境步样本，Actor、Critic 与动作形状分别为 `[2, 47]`、`[2, 74]`、`[2, 12]`。所有样本为有限值。以上表三项按实测输入复算，并核对 15 个奖励分项之和与仿真返回的总奖励，容差为绝对 `1e-6` 和相对 `1e-5`。总奖励的最大绝对差为 `3.41e-9`。普通 `go2` 报告维持原结构，零动作奖励与审计模式一致。
