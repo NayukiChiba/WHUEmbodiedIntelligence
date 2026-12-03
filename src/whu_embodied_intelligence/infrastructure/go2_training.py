@@ -127,6 +127,10 @@ def train_mjlab_go2(
         start_iteration = runner.current_learning_iteration
         start_steps = env.common_step_counter * plan.num_envs
         parent_run_id = (checkpoint_info or {}).get("swanlab_run_id")
+        phase = "train" if run.resume is None else f"resume-from-{start_iteration}"
+        experiment_name = (
+            f"{plan.task}-PPO-{plan.gyroscope.mode}-seed{plan.seed}-{phase}"
+        )
         metrics_config = {
             **plan_snapshot,
             **noise_snapshot,
@@ -135,7 +139,9 @@ def train_mjlab_go2(
             "parent_run_id": parent_run_id,
         }
         experiment_context = (
-            tracking.start(run.output, metrics_config) if tracking else nullcontext()
+            tracking.start(run.output, name=experiment_name, config=metrics_config)
+            if tracking
+            else nullcontext()
         )
         with experiment_context as experiment:
             if experiment is not None:
@@ -146,6 +152,7 @@ def train_mjlab_go2(
                 }
                 manifest["swanlab"] = {
                     "id": experiment.id,
+                    "name": experiment.name,
                     "mode": experiment.mode,
                     "directory": str(Path(experiment.dir).relative_to(run.output)),
                     "url": experiment.url if experiment.mode == "online" else None,
