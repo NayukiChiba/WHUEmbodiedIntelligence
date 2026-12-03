@@ -35,6 +35,7 @@ configs/                  # 按模块维护的运行配置
 ├── __init__.py           # 显式导出公共路径与各模块配置
 ├── _loader.py            # YAML 加载、环境覆盖和路径解析
 ├── paths.yaml            # 配置目录、dotenv 文件和公共路径
+├── experiments/          # 按实验设定的训练参数
 ├── go2_baseline.yaml     # Go2 基线任务、设备和验证参数
 ├── go2_training.yaml     # PPO 分段训练及观测噪声参数
 └── swanlab.yaml          # 实验记录的工作空间和项目配置
@@ -57,7 +58,7 @@ tests/
 - 运行参数按职责分别写入模块 YAML。字段和非敏感默认值在 YAML 中维护。给现有模块新增字段时编辑对应的 YAML。
 - `configs/__init__.py` 负责加载和公开导出。调用方直接使用 `from configs import paths` 或导入对应模块的 `*_config`。
 - 配置目录、dotenv 文件和公共路径由 `configs/paths.yaml` 管理，相对路径基于仓库根目录解析。
-- 模块参数按 YAML、`.env`、进程环境变量的顺序覆盖。API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。提交 notebook 前检查源代码和输出中的凭据。
+- 模块参数按默认 YAML、选定的实验 YAML、`.env`、进程环境变量和显式启动参数的顺序覆盖。API Key 等凭据由环境或被 Git 忽略的 `.env` 提供。提交 notebook 前检查源代码和输出中的凭据。
 
 ## 开发与验证
 
