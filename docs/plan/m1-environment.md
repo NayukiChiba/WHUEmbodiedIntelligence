@@ -2,6 +2,8 @@
 
 **2026 年 12 月 4 日交付 1 页进展说明。** 优先完成从连接 GPU 到保存并恢复 Go2 训练的最短流程。GPU、Drive 和 SwanLab 现有 notebook 可用于验证环境，Go2 短训负责验证仿真和 PPO。 [环境部署入口](../deployment/colab.md)
 
+[M1 进展说明与 T4 实测记录](./m1-progress.md)
+
 ## 验证 Colab T4 与存储 {#m1-1}
 
 - 在 VS Code 将 notebook 连到 Colab GPU 运行时。用仓库中 `tests/colab/test_gpu.ipynb` 验证 GPU 型号、当前 Python、PyTorch CUDA 以及在 GPU 上执行计算。
