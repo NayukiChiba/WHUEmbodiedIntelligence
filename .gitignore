@@ -221,6 +221,7 @@ datasets/
 !/outputs/runs/
 !/outputs/figures/
 /outputs/runs/**/raw/
+/outputs/runs/**/params/
 /outputs/runs/**/swanlab/
 /outputs/runs/**/git/
 /outputs/runs/**/events.out.tfevents.*
