@@ -2,6 +2,7 @@
 
 import importlib
 import json
+import sys
 import time
 from dataclasses import asdict
 from importlib.metadata import distribution, version
@@ -46,6 +47,8 @@ def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
         配置、硬件和实际完成步数。
     """
     plan = run.plan
+    if run.resume is not None and not run.resume.is_file():
+        raise FileNotFoundError(f"检查点不存在：{run.resume}")
     device = torch.device(run.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("当前 Python 无法使用 CUDA")
@@ -82,15 +85,25 @@ def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
         "completed": False,
         "steps_per_env": agent_cfg.num_steps_per_env,
         "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "python": sys.version.split()[0],
         "cuda": torch.version.cuda,
         "packages": {
             name: version(name)
-            for name in ("unitree-rl-mjlab", "mjlab", "torch", "rsl-rl-lib", "mujoco")
+            for name in (
+                "unitree-rl-mjlab",
+                "mjlab",
+                "torch",
+                "rsl-rl-lib",
+                "mujoco",
+                "mujoco-warp",
+                "warp-lang",
+            )
         },
         "unitree_source": json.loads(direct_url) if direct_url else {},
     }
     _write_manifest(run.output, manifest)
 
+    initializing = time.perf_counter()
     env = ManagerBasedRlEnv(cfg=env_cfg, device=run.device, render_mode=None)
     try:
         wrapped = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
@@ -113,6 +126,7 @@ def train_mjlab_go2(run: TrainingRun) -> dict[str, object]:
             completed_iterations=runner.current_learning_iteration + 1,
             start_env_steps=start_steps,
             cumulative_env_steps=end_steps,
+            initialization_seconds=started - initializing,
             training_seconds=time.perf_counter() - started,
             checkpoint=str(checkpoint),
         )
