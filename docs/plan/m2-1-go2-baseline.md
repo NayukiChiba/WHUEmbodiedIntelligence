@@ -9,8 +9,8 @@
 M2.1 在新 T4 上用项目提交 `3b5509ffc2f3e4e6f53300ca6e2ac1ffab3c98cc` 再导出一次。种子 42、64 个环境、每轮每环境 24 步，共完成 1 次 PPO 更新和 1,536 个环境步。新 `env.yaml` 与 M1 逐字节一致，`agent.yaml` 仅将 `max_iterations` 从 10 改为 1。两个快照位于仓库根目录下的 `outputs/runs/m2-1-go2-audit/params/`。原始 YAML 用于核对实际参数，运行时配置通过项目入口从已注册任务重新生成。
 
 ```bash
-python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
-  --iterations 1 --swanlab-mode offline --output outputs/runs/m2-1-baseline
+python main.py train --experiment go2_baseline_audit \
+  --swanlab-mode offline --output outputs/runs/m2-1-baseline
 ```
 
 ## 观测、动作与终止

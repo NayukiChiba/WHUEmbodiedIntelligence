@@ -26,6 +26,16 @@ python main.py train --iterations 3 --resume "$model_dir/first/model_9.pt" \
 
 这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
 
+## 实验参数 {#experiment-configs}
+
+按实验手工设定的训练参数放在 `configs/experiments/`。新建一个 YAML，沿用 `configs/go2_training.yaml` 的字段，只填写本次实验要调整的值。文件名使用小写字母、数字和下划线，以字母或数字开头。通过 `--experiment` 传入文件名，省略 `.yaml` 后缀。以下示例使用 CPU、2 个并行环境和 1 次 PPO 更新。
+
+```bash
+python main.py train --experiment go2_cpu_smoke --output outputs/runs/go2-cpu-smoke
+```
+
+覆盖顺序从低到高为模块默认 YAML、实验 YAML、`.env`、进程环境变量、显式命令行参数。实验 YAML 中省略的字段沿用模块配置，嵌套字段也可以单独覆盖。SwanLab 日志模式来自其模块配置或 `--swanlab-mode`。训练会把实际生效的环境与 PPO 配置写入对应 run 的 `params/`，同时记录到 SwanLab。
+
 ## 训练产物与本地副本 {#training-outputs}
 
 产物目录统一由仓库根目录的 `configs/paths.yaml` 配置。默认 Colab 根目录为 `/content/outputs`，Drive 使用项目目录下的 `outputs/`，本机使用仓库下的 `outputs/`。三个位置采用相同的相对结构。
