@@ -6,7 +6,7 @@
 
 在 VS Code 打开项目根目录的 `main.ipynb`，选择 Colab T4 kernel。「准备工作」默认从 `/content/code/WHUEmbodiedIntelligence` 读取已有项目。源码目录另有安排时，修改 `project_dir`，然后运行准备工作并授权 Drive。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md)
 
-准备工作用 uv 将 Unitree 基线安装到 `/content/py-env/WHUEmbodiedIntelligence`。环境目录名取自项目目录名，同一运行时内的多个项目可以各用自己的 Python 环境。运行单元格在 `/content/go2-runs/` 下调用 `main.py go2`，结束时把本次的 `report.json`、`simulation.log` 和 `requirements.txt` 复制到 Drive。源码、虚拟环境及运行目录各自独立，均位于 Colab 的临时磁盘 `/content`。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
+准备工作用 uv 将 Unitree 基线安装到 `/content/py-env/WHUEmbodiedIntelligence`。环境目录名取自项目目录名，同一运行时内的多个项目可以各用自己的 Python 环境。运行单元格从 `configs/paths.yaml` 读取产物目录，在 Colab 调用 `main.py go2`，结束后把 `report.json`、`simulation.log` 和依赖清单同步到 Drive。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
 
 默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看报告中的 GPU 型号、控制步数和张量形状，并在对应 Issue 记录验收结果。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
 
@@ -15,15 +15,32 @@
 在 `main.ipynb` 中运行「M1 PPO 短训」，然后运行「从 Drive 验证策略并恢复训练」。短训的默认参数来自 `configs/go2_training.yaml`，在线日志目标与运行模式来自 `configs/swanlab.yaml`。使用独立 Go2 环境的终端也可从仓库根目录执行以下命令。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
 
 ```bash
-run_dir=$(mktemp -d /content/go2-runs/go2-ppo.XXXXXX)
+run_dir=outputs/runs/go2-ppo
+model_dir=outputs/model/go2-ppo
 python main.py train --output "$run_dir/first"
-python main.py go2 --checkpoint "$run_dir/first/model_9.pt" \
+python main.py go2 --checkpoint "$model_dir/first/model_9.pt" \
   --output "$run_dir/inference.json"
-python main.py train --iterations 3 --resume "$run_dir/first/model_9.pt" \
+python main.py train --iterations 3 --resume "$model_dir/first/model_9.pt" \
   --output "$run_dir/resume"
 ```
 
-这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录，输出包括 `run.json`、`params/`、原始 TensorBoard 日志、`model_*.pt` 和 SwanLab 实验记录。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
+这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
+
+## 训练产物与本地副本 {#training-outputs}
+
+产物目录统一由仓库根目录的 `configs/paths.yaml` 配置。默认 Colab 根目录为 `/content/outputs`，Drive 使用项目目录下的 `outputs/`，本机使用仓库下的 `outputs/`。三个位置采用相同的相对结构。
+
+| 目录 | 内容 |
+| --- | --- |
+| `outputs/runs/<run-id>/` | 仿真报告、参数快照、TensorBoard 事件、运行状态和控制台日志。 |
+| `outputs/figures/<run-id>/` | 选定的实验图和报告用图。 |
+| `outputs/model/<run-id>/` | 模型权重及用于恢复训练的完整检查点。 |
+
+本地 `train --output` 设在配置的日志目录下时，检查点自动保存到配置的模型目录，沿用相同的相对路径。使用独立日志目录时，可以通过 `--model-output` 显式指定新模型目录。早期与日志放在同一目录的检查点仍可通过 `--resume` 恢复。
+
+Colab Notebook 在分段结束时把日志和检查点分别同步到 Drive，并显示本次归档路径。用 Colab 文件面板下载，或在本机终端用 `colab download -s whu` 下载该归档，然后从仓库根目录解包到 `outputs/`。本机可从 `outputs/runs/` 用 TensorBoard 打开对应 run，在线指标仍可从 SwanLab 项目查看。 [SwanLab 日志](./swanlab.md#go2-ppo-swanlab)
+
+在 Git 中按需提交验收用 JSON、CSV、配置快照、`summary.log` 和成图。模型目录、原始归档、TensorBoard 事件、SwanLab 本地记录、控制台日志及运行状态清单由忽略规则留在本地。
 
 ## 接入完整训练
 
