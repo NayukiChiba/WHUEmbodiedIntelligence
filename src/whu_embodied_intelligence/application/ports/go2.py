@@ -16,12 +16,14 @@ class TrainingRun:
         device: 执行训练的设备标识。
         output: 本分段新建的产物目录。
         resume: 上一分段检查点，新训练时为空。
+        model_output: 可选的独立检查点目录。
     """
 
     plan: TrainingPlan
     device: str
     output: Path
     resume: Path | None
+    model_output: Path | None = None
 
 
 type SimulationBackend = Callable[

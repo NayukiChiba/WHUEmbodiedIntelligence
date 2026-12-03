@@ -27,6 +27,7 @@ def run_go2_training(
     output: Path,
     resume: Path | None,
     swanlab_mode: str | None = None,
+    model_output: Path | None = None,
 ) -> None:
     """通过公开接口执行一次 PPO 训练或断点恢复。
 
@@ -40,6 +41,7 @@ def run_go2_training(
         output: 新建的分段输出目录。
         resume: 上一分段的检查点，新训练时为空。
         swanlab_mode: 日志模式，未指定时读取 SwanLab 模块配置。
+        model_output: 可选的独立检查点目录。标准日志目录可自动匹配模型目录。
     """
     from whu_embodied_intelligence.infrastructure.go2_training import (
         train_mjlab_go2,
@@ -49,6 +51,9 @@ def run_go2_training(
     )
 
     config = go2_training_config
+    output = output.expanduser().resolve()
+    if model_output is None and output.is_relative_to(paths.runs_dir):
+        model_output = paths.model_dir / output.relative_to(paths.runs_dir)
     tracking_mode = (
         swanlab_mode if swanlab_mode is not None else swanlab_config.training_mode
     )
@@ -81,6 +86,7 @@ def run_go2_training(
             device=device,
             output=output,
             resume=resume,
+            model_output=model_output,
         ),
         train=partial(train_mjlab_go2, tracking=tracking),
     )
