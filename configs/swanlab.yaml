@@ -1,4 +1,4 @@
-workspace: "NayukiChiba"
+workspace: ""
 project: "WHU-Embodied-Intelligence"
 check_experiment_name: "colab-log-check"
 training_mode: "online"
