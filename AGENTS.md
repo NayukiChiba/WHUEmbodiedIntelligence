@@ -48,6 +48,9 @@ docs/
 ├── requirements/         # 赛道、实验要求、进度和提交规范
 ├── deployment/           # 云端环境、日志和续训操作指南
 └── .vitepress/           # 站点配置与文档导航
+notebooks/
+├── colab/                # Colab Go2 训练与续训入口
+└── kaggle/               # Kaggle 训练与 Notebook 版本提交入口
 tests/
 ├── colab/                # GPU 和 Google Drive 验证 notebook
 └── swanlab/              # 实验登录及指标上传验证 notebook

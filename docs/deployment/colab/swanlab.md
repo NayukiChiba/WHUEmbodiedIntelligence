@@ -45,7 +45,7 @@ SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。请在 `confi
 
 ## 记录 Go2 PPO 正式训练 {#go2-ppo-swanlab}
 
-从 `main.ipynb` 开始训练时，按准备单元格在独立 Go2 环境安装 SwanLab。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。在 **Colab 克隆出来的仓库根目录** 的 `.env` 填写 `SWANLAB_API_KEY`，或者在启动训练前通过隐藏输入把密钥放到 kernel 环境变量中，让训练进程继承它。 [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
+从 `notebooks/colab/main.ipynb` 开始训练时，按准备单元格在独立 Go2 环境安装 SwanLab。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。在 **Colab 克隆出来的仓库根目录** 的 `.env` 填写 `SWANLAB_API_KEY`，或者在启动训练前通过隐藏输入把密钥放到 kernel 环境变量中，让训练进程继承它。 [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
 
 ```python
 import os
