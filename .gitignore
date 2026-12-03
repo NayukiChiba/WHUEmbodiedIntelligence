@@ -216,8 +216,22 @@ plans/
 # 数据集
 datasets/
 
-# 输出
-outputs/
+# 输出中的验收记录和成图可按需提交
+/outputs/*
+!/outputs/runs/
+!/outputs/figures/
+/outputs/runs/**/raw/
+/outputs/runs/**/swanlab/
+/outputs/runs/**/git/
+/outputs/runs/**/events.out.tfevents.*
+/outputs/runs/**/run.json
+/outputs/**/*.partial
+/outputs/**/*.pt
+/outputs/**/*.pth
+/outputs/**/*.ckpt
+/outputs/**/*.safetensors
+/outputs/**/*.onnx
+!/outputs/runs/**/summary.log
 
 # 日志
 logs/

@@ -6,11 +6,11 @@
 
 原始快照来自 M1 归档 `m1-go2-f9be858-swanlab.tar.gz` 的首次训练。项目提交为 `f9be858e0b59d703cf5dc7015cd7bbae19b95a17`，Unitree 基线提交为 `f954f6e28d214153a340e43e475853cbcc16df88`。导出环境为 Tesla T4、Python 3.13.16、PyTorch 2.9.1+cu128、CUDA 12.8、mjlab 1.6.0、MuJoCo 和 MuJoCo-Warp 3.11.0、Warp 1.19.0 以及 RSL-RL 5.4.2。 [Unitree 基线](https://github.com/unitreerobotics/unitree_rl_mjlab/tree/f954f6e28d214153a340e43e475853cbcc16df88) · [M1 进展](./m1-progress.md)
 
-M2.1 在新 T4 上用项目提交 `3b5509ffc2f3e4e6f53300ca6e2ac1ffab3c98cc` 再导出一次。种子 42、64 个环境、每轮每环境 24 步，共完成 1 次 PPO 更新和 1,536 个环境步。新 `env.yaml` 与 M1 逐字节一致，`agent.yaml` 仅将 `max_iterations` 从 10 改为 1。下方链接对应这次导出的配置。原始 YAML 用于核对实际参数，运行时配置通过项目入口从已注册任务重新生成。 [环境快照](/m2-1/params/env.yaml) · [PPO 快照](/m2-1/params/agent.yaml)
+M2.1 在新 T4 上用项目提交 `3b5509ffc2f3e4e6f53300ca6e2ac1ffab3c98cc` 再导出一次。种子 42、64 个环境、每轮每环境 24 步，共完成 1 次 PPO 更新和 1,536 个环境步。新 `env.yaml` 与 M1 逐字节一致，`agent.yaml` 仅将 `max_iterations` 从 10 改为 1。两个快照位于仓库根目录下的 `outputs/runs/m2-1-go2-audit/params/`。原始 YAML 用于核对实际参数，运行时配置通过项目入口从已注册任务重新生成。
 
 ```bash
 python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
-  --iterations 1 --swanlab-mode disabled --output /content/go2-runs/m2-1-baseline
+  --iterations 1 --swanlab-mode disabled --output outputs/runs/m2-1-baseline
 ```
 
 ## 观测、动作与终止
@@ -75,12 +75,15 @@ python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
 
 ## Colab T4 短仿真验收
 
-使用项目提交 `a175a51`，在种子 42、2 个并行环境上分别执行 5 步零动作和 5 步 M1 策略推理。从 M1 归档的 `first/model_9.pt` 提取检查点到运行目录，即可复现这两组。 [运行时布局](/m2-1/layout.json) · [零动作记录](/m2-1/zero-action.json) · [策略推理记录](/m2-1/checkpoint-policy.json)
+使用项目提交 `a175a51`，在种子 42、2 个并行环境上分别执行 5 步零动作和 5 步 M1 策略推理。仓库中的 `outputs/runs/m2-1-go2-audit/` 含 `layout.json`、`zero-action.json` 和 `checkpoint-policy.json`。复现时可从 M1 归档提取 `first/model_9.pt` 到下面的模型目录。 [M1 归档说明](./m1-progress.md#产物与待验收项)
 
 ```bash
-python main.py go2 --device cuda:0 --audit --output zero-action.json
+mkdir -p outputs/runs/m2-1-recheck
 python main.py go2 --device cuda:0 --audit \
-  --checkpoint ./model_9.pt --output checkpoint-policy.json
+  --output outputs/runs/m2-1-recheck/zero-action.json
+python main.py go2 --device cuda:0 --audit \
+  --checkpoint outputs/model/m1-go2-f9be858/first/model_9.pt \
+  --output outputs/runs/m2-1-recheck/checkpoint-policy.json
 ```
 
 记录的 `step` 来自仿真的 `common_step_counter`。零动作组从 1 到 5，M1 检查点加载后恢复到 240，因此策略组记录 241 到 245。速度指令、机身速度、相邻动作差及奖励来自同一次奖励计算，采集发生在重置和指令更新之前。表中线速度误差为水平分量差的 L2 范数，偏航误差为偏航角速度差的绝对值。 [mjlab 控制步实现](https://github.com/mujocolab/mjlab/blob/v1.6.0/src/mjlab/envs/manager_based_rl_env.py#L394-L458)
