@@ -40,4 +40,4 @@ print(runs_root)
 
 项目源码放在 `/content/code/WHUEmbodiedIntelligence/`，临时输出使用 `configs/paths.yaml` 指定的 Colab 输出根目录。持久产物归档到 Drive 项目下的 `outputs/`。正式实验按 run 建目录，分段同步图表、日志与检查点。每个 run 保存实际使用的配置和 Git 提交号。 [产物目录与本地同步](./robot-training.md#training-outputs) · [Colab Drive I/O 说明](https://research.google.com/colaboratory/faq.html)
 
-`.env` 和 Python 虚拟环境保留在运行时本地。Drive 只归档检查点、日志、仿真与训练配置快照及依赖版本清单。更换运行时后重新创建环境，并从 Colab Secrets、隐藏输入或新运行时的本地 `.env` 提供凭据。
+`.env` 和 Python 虚拟环境保留在运行时本地。Drive 归档检查点、日志和依赖版本清单。实际生效的仿真与训练配置随 SwanLab 日志归档。更换运行时后重新创建环境，并从 Colab Secrets、隐藏输入或新运行时的本地 `.env` 提供凭据。

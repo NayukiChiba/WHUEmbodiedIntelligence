@@ -56,7 +56,7 @@ os.environ["SWANLAB_API_KEY"] = getpass("SwanLab API Key: ").strip()
 
 每次 PPO 训练与续训都建立 SwanLab 实验，同时保存原始 TensorBoard 事件。实验记录 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际指标。默认同步到私有项目。缺少密钥或云端暂不可用时，SDK 会保留离线记录。可用 `--swanlab-mode offline` 或 `WHU_SWANLAB_TRAINING_MODE=offline` 显式选择离线记录，联网后同步。
 
-实验的配置页包含本次实际生效的 `env` 和 `agent`，分别对应运行目录中的 `params/env.yaml` 和 `params/agent.yaml`。云端以结构化参数显示这两份配置，函数和类以限定名称记录。离线模式先记录这些参数，同步实验时一并上传。 [SwanLab 实验配置](https://docs.swanlab.cn/guide_cloud/experiment_track/set-experiment-config.html)
+实验的配置页包含本次实际生效的环境配置 `env` 和 PPO 配置 `agent`。云端以结构化参数显示这两份配置，函数和类以限定名称记录。离线模式先将配置写入 SwanLab 日志，同步实验时一并上传。 [SwanLab 实验配置](https://docs.swanlab.cn/guide_cloud/experiment_track/set-experiment-config.html)
 
 实验名由实际任务 ID、算法、训练模式、随机种子和训练阶段组成。例如，Go2 基线首次训练名为 `Unitree-GO2-Flat-PPO-baseline-seed42-train`，从完成 10 次更新的检查点续训时名为 `Unitree-GO2-Flat-PPO-baseline-seed42-resume-from-10`。
 

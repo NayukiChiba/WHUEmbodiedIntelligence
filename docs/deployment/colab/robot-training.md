@@ -34,7 +34,7 @@ python main.py train --iterations 3 --resume "$model_dir/first/model_9.pt" \
 python main.py train --experiment go2_cpu_smoke --output outputs/runs/go2-cpu-smoke
 ```
 
-覆盖顺序从低到高为模块默认 YAML、实验 YAML、`.env`、进程环境变量、显式命令行参数。实验 YAML 中省略的字段沿用模块配置，嵌套字段也可以单独覆盖。SwanLab 日志模式来自其模块配置或 `--swanlab-mode`。训练会把实际生效的环境与 PPO 配置写入对应 run 的 `params/`，同时记录到 SwanLab。
+覆盖顺序从低到高为模块默认 YAML、实验 YAML、`.env`、进程环境变量、显式命令行参数。实验 YAML 中省略的字段沿用模块配置，嵌套字段也可以单独覆盖。实际生效的环境与 PPO 参数随该次实验记录到 SwanLab。日志模式来自其模块配置或 `--swanlab-mode`。 [SwanLab 训练记录](./swanlab.md#go2-ppo-swanlab)
 
 ## 训练产物与本地副本 {#training-outputs}
 
@@ -42,7 +42,7 @@ python main.py train --experiment go2_cpu_smoke --output outputs/runs/go2-cpu-sm
 
 | 目录 | 内容 |
 | --- | --- |
-| `outputs/runs/<run-id>/` | 仿真报告、参数快照、TensorBoard 事件、运行状态和控制台日志。 |
+| `outputs/runs/<run-id>/` | 仿真报告、TensorBoard 事件、SwanLab 日志、运行状态和控制台日志。 |
 | `outputs/figures/<run-id>/` | 选定的实验图和报告用图。 |
 | `outputs/model/<run-id>/` | 模型权重及用于恢复训练的完整检查点。 |
 
@@ -50,7 +50,7 @@ python main.py train --experiment go2_cpu_smoke --output outputs/runs/go2-cpu-sm
 
 Colab Notebook 在分段结束时把日志和检查点分别同步到 Drive，并显示本次归档路径。用 Colab 文件面板下载，或在本机终端用 `colab download -s whu` 下载该归档，然后从仓库根目录解包到 `outputs/`。本机可从 `outputs/runs/` 用 TensorBoard 打开对应 run，在线指标仍可从 SwanLab 项目查看。 [SwanLab 日志](./swanlab.md#go2-ppo-swanlab)
 
-在 Git 中按需提交验收用 JSON、CSV、配置快照、`summary.log` 和成图。模型目录、原始归档、TensorBoard 事件、SwanLab 本地记录、控制台日志及运行状态清单由忽略规则留在本地。
+在 Git 中按需提交验收用 JSON、CSV、`summary.log` 和成图。模型目录、原始归档、TensorBoard 事件、SwanLab 本地记录、控制台日志及运行状态清单由忽略规则留在本地。
 
 ## 接入完整训练
 

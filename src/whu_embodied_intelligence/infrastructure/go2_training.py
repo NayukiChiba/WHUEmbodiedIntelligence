@@ -14,7 +14,6 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import RslRlVecEnvWrapper
 from mjlab.rl.runner import MjlabOnPolicyRunner
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
-from mjlab.utils.os import dump_yaml
 from mjlab.utils.torch import configure_torch_backends
 
 from whu_embodied_intelligence.application.ports.go2 import TrainingRun
@@ -94,8 +93,6 @@ def train_mjlab_go2(
             raise
     env_snapshot = asdict(env_cfg)
     agent_snapshot = asdict(agent_cfg)
-    dump_yaml(run.output / "params" / "env.yaml", env_snapshot)
-    dump_yaml(run.output / "params" / "agent.yaml", agent_snapshot)
     direct_url = distribution("unitree-rl-mjlab").read_text("direct_url.json")
     plan_snapshot = asdict(plan)
     noise_snapshot = plan_snapshot.pop("gyroscope")
