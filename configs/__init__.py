@@ -10,6 +10,7 @@ go2_training_config = load_config("go2_training.yaml", paths=paths)
 __all__ = [
     "go2_baseline_config",
     "go2_training_config",
+    "load_config",
     "paths",
     "read_secret",
     "swanlab_config",

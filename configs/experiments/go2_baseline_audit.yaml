@@ -1,0 +1,5 @@
+device: cuda:0
+num_envs: 64
+iterations: 1
+seed: 42
+mode: baseline
