@@ -15,7 +15,7 @@ description: Go2 课程项目从环境验证到最终交付的 19 个执行节�
 | 执行节点 | 完成标志 |
 | --- | --- |
 | [验证 Colab T4 与存储](./m1-environment.md#m1-1) | 远端 Python 可用 CUDA，Drive 文件可跨会话读取。 |
-| [安装并锁定 Go2 基线](./m1-environment.md#m1-2) | 记录上游 commit 与依赖版本，Go2 可以重置并执行动作。 |
+| [安装 Go2 基线](./m1-environment.md#m1-2) | 记录实际使用的上游版本与依赖版本，Go2 可以重置并执行动作。 |
 | [完成第一次 PPO 短训](./m1-environment.md#m1-3) | 产出原始日志和可加载的检查点，记录 T4 显存与吞吐。 |
 | [验证续训并整理进展](./m1-environment.md#m1-4) | 新运行时可以继续更新策略，保留恢复前后证据。 |
 

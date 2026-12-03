@@ -24,10 +24,16 @@
 ## 项目结构
 
 ```text
+main.py                   # 项目唯一运行入口
+src/whu_embodied_intelligence/
+├── api/                  # 组装公开应用操作
+├── infrastructure/       # 第三方仿真框架适配
+└── launchers/            # CLI、TUI 或 Web 启动适配和 args/ 参数定义
 configs/                  # 按模块维护的运行配置
 ├── __init__.py           # 显式导出公共路径与各模块配置
 ├── _loader.py            # YAML 加载、环境覆盖和路径解析
 ├── paths.yaml            # 配置目录、dotenv 文件和公共路径
+├── go2_baseline.yaml     # Go2 基线任务、设备和验证参数
 └── swanlab.yaml          # 实验记录的工作空间和项目配置
 docs/
 ├── index.md              # 课程文档首页
@@ -39,7 +45,7 @@ tests/
 └── swanlab/              # 实验登录及指标上传验证 notebook
 ```
 
-- 新增 Python 源码时，按架构规范放在 `src/<project_name>/`，按职责区分领域、应用、基础设施、接口和启动层。依赖从外层指向内层。
+- 在所需环境中从根目录执行 `python main.py <command>`。业务代码放在 `src/whu_embodied_intelligence/`，按职责区分领域、应用、基础设施、接口和启动层。依赖从外层指向内层。
 - `README.md` 提供仓库简介和开发入口。课程要求集中在 `docs/requirements/`，实验环境操作说明集中在 `docs/deployment/`。
 - 核对课程约束时，从[作业总览](docs/requirements/index.md)进入。配置 Colab、挂载 Drive、记录实验或恢复训练时，查阅[环境部署指南](docs/deployment/colab.md)。
 

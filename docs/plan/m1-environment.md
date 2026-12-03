@@ -10,9 +10,9 @@
 
 **验收产物**　GPU 与 CUDA 检查输出、一份跨会话可读的 Drive 测试记录和 SwanLab 测试实验编号。
 
-## 安装并锁定 Go2 基线 {#m1-2}
+## 安装 Go2 基线 {#m1-2}
 
-- 在 Colab 本地检出 Unitree 的 `unitree_rl_mjlab`，固定一个能运行的 commit。按该版本的安装说明同步训练环境，并在实验记录中保存 Python、PyTorch、CUDA、mjlab、MuJoCo/Warp 和 RSL-RL 版本。
+- 在 Colab 本地检出并安装 Unitree 的 `unitree_rl_mjlab`，记录实际使用的上游提交与 Python、PyTorch、CUDA、mjlab、MuJoCo/Warp 和 RSL-RL 版本。 [安装与运行](../deployment/colab/robot-training.md#go2-baseline)
 - 确认注册的任务是 `Unitree-GO2-Flat`，使用已安装训练依赖的 Python 解释器。先用少量并行环境进行一次重置和若干控制步，确认观测与关节动作的形状，检查有无 NaN。
 - 保存环境信息、上游链接和许可证。基线任务的观测、动作和奖励配置留到 M2 系统核对。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md) · [Go2 任务注册](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/src/tasks/velocity/config/go2/__init__.py)
 
@@ -29,7 +29,7 @@
 ## 验证续训并整理进展 {#m1-4}
 
 - 把短训产物复制到 Drive，确认文件已完整写入。记录实验编号、检查点对应更新数与累计环境步数。
-- 换一个 Colab 运行时，重新挂载 Drive、安装锁定环境、加载最近已写完整的检查点，再继续几次更新。核对策略、优化器及框架支持的训练状态，确认恢复后的累计步数向前推进。仿真状态若以重新 reset 恢复，在记录里注明。
+- 换一个 Colab 运行时，重新挂载 Drive、按记录准备运行环境、加载最近已写完整的检查点，再继续几次更新。核对策略、优化器及框架支持的训练状态，确认恢复后的累计步数向前推进。仿真状态若以重新 reset 恢复，在记录里注明。
 - 整理 1 页进展，写明选题、上游版本、短训规模、实际产物和仍待处理的问题。附日志与断点恢复前后的证据。 [正式训练续训说明](../deployment/colab/robot-training.md)
 
 **阶段出口**　M2 可以使用同一基线版本继续训练，并用这一轮的显存与吞吐记录选择候选并行规模。 [下一阶段 M2](./m2-baseline.md)
