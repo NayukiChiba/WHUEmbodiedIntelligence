@@ -12,7 +12,7 @@
 
 ## PPO 短训与续训（M1.3–M1.4） {#go2-ppo-smoke}
 
-在 `main.ipynb` 中运行「M1 PPO 短训」，然后运行「从 Drive 验证策略并恢复训练」。短训的默认参数来自 `configs/go2_training.yaml`。使用独立 Go2 环境的终端也可从仓库根目录执行以下命令。
+在 `main.ipynb` 中运行「M1 PPO 短训」，然后运行「从 Drive 验证策略并恢复训练」。短训的默认参数来自 `configs/go2_training.yaml`，在线日志目标与运行模式来自 `configs/swanlab.yaml`。使用独立 Go2 环境的终端也可从仓库根目录执行以下命令。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
 
 ```bash
 run_dir=$(mktemp -d /content/go2-runs/go2-ppo.XXXXXX)
@@ -23,7 +23,7 @@ python main.py train --iterations 3 --resume "$run_dir/first/model_9.pt" \
   --output "$run_dir/resume"
 ```
 
-这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录，输出包括 `run.json`、`params/`、原始 TensorBoard 日志与 `model_*.pt`。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
+这三条命令依次执行 10 次更新、5 步无界面推理和 3 次续训更新。每段训练使用新目录，输出包括 `run.json`、`params/`、原始 TensorBoard 日志、`model_*.pt` 和 SwanLab 实验记录。恢复时使用自己的完整检查点、相同配置和并行环境数。Go2 会重新创建仿真环境，恢复策略、价值网络、优化器、更新计数和课程步数。默认规模下，累计环境步从 15,360 增至 19,968。 [M1.3 和 M1.4 验收](../../plan/m1-environment.md#m1-3)
 
 ## 接入完整训练
 
