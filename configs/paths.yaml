@@ -1,2 +1,7 @@
 config_dir: configs
 env_file: .env
+output_dir: outputs
+runs_dir: outputs/runs
+figures_dir: outputs/figures
+model_dir: outputs/model
+colab_output_dir: /content/outputs
