@@ -24,5 +24,7 @@ class TrainingRun:
     resume: Path | None
 
 
-type SimulationBackend = Callable[[SimulationPlan, str, Path | None], dict[str, object]]
+type SimulationBackend = Callable[
+    [SimulationPlan, str, Path | None, bool], dict[str, object]
+]
 type TrainingBackend = Callable[[TrainingRun], dict[str, object]]

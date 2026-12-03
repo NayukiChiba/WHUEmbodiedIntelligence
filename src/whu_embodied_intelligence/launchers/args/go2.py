@@ -15,3 +15,6 @@ def configure_go2(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--checkpoint", type=Path, help="用本项目的策略检查点执行控制步"
     )
+    parser.add_argument(
+        "--audit", action="store_true", help="在报告中记录速度指令、动作差和奖励分项"
+    )
