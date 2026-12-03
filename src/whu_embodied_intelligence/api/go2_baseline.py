@@ -8,12 +8,15 @@ from whu_embodied_intelligence.application.use_cases.go2 import check_go2
 from whu_embodied_intelligence.domain.go2 import SimulationPlan
 
 
-def run_go2_baseline(*, device: str | None, output: Path | None) -> None:
+def run_go2_baseline(
+    *, device: str | None, output: Path | None, checkpoint: Path | None = None
+) -> None:
     """按配置验证 Go2 基线，输出设备、张量形状和奖励记录。
 
     Args:
         device: 覆盖配置中的仿真设备。
         output: 可选的 JSON 验收记录文件。
+        checkpoint: 可选的本项目检查点，传入时以策略动作进行仿真。
     """
     from whu_embodied_intelligence.infrastructure.go2_simulation import check_simulation
 
@@ -27,6 +30,9 @@ def run_go2_baseline(*, device: str | None, output: Path | None) -> None:
         ),
         device or config.device,
         simulate=check_simulation,
+        checkpoint=checkpoint.expanduser().resolve()
+        if checkpoint is not None
+        else None,
     )
     contents = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if output is not None:

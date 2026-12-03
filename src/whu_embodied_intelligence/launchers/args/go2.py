@@ -12,3 +12,6 @@ def configure_go2(parser: argparse.ArgumentParser) -> None:
     """
     parser.add_argument("--device", help="覆盖配置中的仿真设备")
     parser.add_argument("--output", type=Path, help="写入 JSON 验收记录的路径")
+    parser.add_argument(
+        "--checkpoint", type=Path, help="用本项目的策略检查点执行控制步"
+    )

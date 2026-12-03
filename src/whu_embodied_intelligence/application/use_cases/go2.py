@@ -1,5 +1,7 @@
 """执行 Go2 仿真验收及 PPO 训练用例。"""
 
+from pathlib import Path
+
 from whu_embodied_intelligence.application.ports.go2 import (
     SimulationBackend,
     TrainingBackend,
@@ -9,7 +11,11 @@ from whu_embodied_intelligence.domain.go2 import SimulationPlan
 
 
 def check_go2(
-    plan: SimulationPlan, device: str, simulate: SimulationBackend
+    plan: SimulationPlan,
+    device: str,
+    simulate: SimulationBackend,
+    *,
+    checkpoint: Path | None = None,
 ) -> dict[str, object]:
     """在注入的仿真后端执行验收计划。
 
@@ -17,11 +23,12 @@ def check_go2(
         plan: 包含任务和控制步数的仿真计划。
         device: 期望运行的设备。
         simulate: 实现仿真计划并返回验收记录的后端。
+        checkpoint: 可选的本项目策略检查点。
 
     Returns:
         本次仿真的验收记录。
     """
-    return simulate(plan, device)
+    return simulate(plan, device, checkpoint)
 
 
 def train_go2(run: TrainingRun, train: TrainingBackend) -> dict[str, object]:
