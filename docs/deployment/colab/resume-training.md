@@ -1,10 +1,10 @@
 # 跑通保存和断点续训
 
-先完成 [GPU 连接](./connect-gpu.md)、[Drive 挂载](./mount-drive.md)和 [SwanLab 登录](./swanlab.md)。在运行续训示例的 notebook 中先执行挂载单元格，示例会使用该单元格定义的 `runs_root`，并使用登录单元格读取的私有项目配置。
+先完成 [GPU 连接](./connect-gpu.md)、[Drive 挂载](./mount-drive.md)和 [SwanLab 登录](./swanlab.md)。挂载单元格定义 `runs_root` 和 `models_root`，登录单元格读取私有项目配置。
 
 ## 首次运行并保存检查点
 
-把下面整个代码块放到一个 cell。初次运行时保持 `RESUME_FROM = None`，训练 5 步。代码会在 Drive 生成 `colab-smoke-<run-id>/`，保存检查点和 CSV，并把损失上报给 SwanLab。这个实验只用一个线性模型验证链路。
+把下面整个代码块放到一个 cell。初次运行时保持 `RESUME_FROM = None`，训练 5 步。检查点和 CSV 分别写入 Drive 的模型与日志目录，两个目录使用相同的 `colab-smoke-<run-id>`。这个实验只用一个线性模型验证保存、恢复和 SwanLab 上报链路。
 
 ```python
 import csv
@@ -45,7 +45,8 @@ else:
     model.load_state_dict(checkpoint["model"])
     optimizer.load_state_dict(checkpoint["optimizer"])
     last_step = checkpoint["step"]
-    run_dir = checkpoint_path.parent
+    model_dir = checkpoint_path.parent
+    run_dir = runs_root / model_dir.name
     rows = checkpoint["metrics"]
     run_options.update(id=checkpoint["run_id"], resume="must")
 
@@ -53,15 +54,18 @@ if END_STEP <= last_step:
     raise ValueError(f"END_STEP 必须大于检查点步数 {last_step}")
 
 if RESUME_FROM is not None:
-    destination = run_dir / f"step-{END_STEP:06d}.pt"
+    destination = model_dir / f"step-{END_STEP:06d}.pt"
     if destination.exists():
         raise FileExistsError(f"检查点已存在：{destination}，请从最新检查点继续")
 
 with swanlab.init(**run_options) as run:
     if RESUME_FROM is None:
-        run_dir = runs_root / f"colab-smoke-{run.id}"
+        run_name = f"colab-smoke-{run.id}"
+        run_dir = runs_root / run_name
+        model_dir = models_root / run_name
         run_dir.mkdir()
-        destination = run_dir / f"step-{END_STEP:06d}.pt"
+        model_dir.mkdir()
+        destination = model_dir / f"step-{END_STEP:06d}.pt"
     inputs = torch.arange(4, device="cuda", dtype=torch.float32).reshape(-1, 1)
     for step in range(last_step + 1, END_STEP + 1):
         optimizer.zero_grad()
