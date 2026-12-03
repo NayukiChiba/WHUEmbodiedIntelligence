@@ -1,0 +1,29 @@
+"""注册程序子命令并将参数交给应用接口。"""
+
+import argparse
+
+from whu_embodied_intelligence.api import run_go2_baseline
+from whu_embodied_intelligence.launchers.args.go2 import configure_go2
+
+
+def run_cli() -> None:
+    """解析命令行并运行对应的应用操作。"""
+    parser = argparse.ArgumentParser(description="具身智能课程项目")
+    commands = parser.add_subparsers(dest="command")
+    go2 = commands.add_parser("go2", help="验证 Go2 基线")
+    configure_go2(go2)
+    args = parser.parse_args()
+
+    if args.command is None:
+        parser.print_help()
+        return
+
+    try:
+        run_go2_baseline(device=args.device, output=args.output)
+    except ImportError as exc:
+        parser.exit(
+            1,
+            f"Go2 仿真环境缺少依赖：{exc}。请查看 docs/deployment/colab/robot-training.md\n",
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.exit(1, f"Go2 基线验证失败：{exc}\n")

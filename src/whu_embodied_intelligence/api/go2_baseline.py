@@ -1,0 +1,29 @@
+"""读取 Go2 基线配置，运行一次仿真并写出结果。"""
+
+import json
+from pathlib import Path
+
+from configs import go2_baseline_config
+
+
+def run_go2_baseline(*, device: str | None, output: Path | None) -> None:
+    """按配置验证 Go2 基线，输出设备、张量形状和奖励记录。
+
+    Args:
+        device: 覆盖配置中的仿真设备。
+        output: 可选的 JSON 验收记录文件。
+    """
+    from whu_embodied_intelligence.infrastructure.go2_simulation import check_simulation
+
+    config = go2_baseline_config
+    report = check_simulation(
+        task=config.task,
+        device=device or config.device,
+        num_envs=config.num_envs,
+        steps=config.steps,
+        seed=config.seed,
+    )
+    contents = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    if output is not None:
+        output.write_text(contents, encoding="utf-8")
+    print(contents, end="")
