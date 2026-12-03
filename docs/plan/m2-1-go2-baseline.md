@@ -75,7 +75,7 @@ python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
 
 ## Colab T4 短仿真验收
 
-使用项目提交 `a175a51`，在种子 42、2 个并行环境上分别执行 5 步零动作和 5 步 M1 策略推理。仓库中的 `outputs/runs/m2-1-go2-audit/` 含 `layout.json`、`zero-action.json` 和 `checkpoint-policy.json`。复现时可从 M1 归档提取 `first/model_9.pt` 到下面的模型目录。 [M1 归档说明](./m1-progress.md#产物与待验收项)
+使用项目提交 `a175a51`，在种子 42、2 个并行环境上分别执行 5 步零动作和 5 步 M1 策略推理。供复核的原始 `layout.json`、`zero-action.json` 和 `checkpoint-policy.json` 保存在本机的 `outputs/runs/m2-1-go2-audit/` 和 Colab 对应运行目录。复现时可从 M1 归档提取 `first/model_9.pt` 到下面的模型目录。 [M1 归档说明](./m1-progress.md#产物与待验收项)
 
 ```bash
 mkdir -p outputs/runs/m2-1-recheck
