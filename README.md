@@ -4,7 +4,7 @@
 
 ## 开发环境
 
-项目的 Python 工具配置使用 Python 3.13，版本约束见 [pyproject.toml](pyproject.toml)。训练、评估和模型导出入口将在实现后补充。
+项目的 Python 工具配置使用 Python 3.13，版本约束见 [pyproject.toml](pyproject.toml)。在训练环境中从仓库根目录运行 `python main.py go2`，验证 Go2 基线。环境安装与验收说明见 [Colab 基线部署](docs/deployment/colab/robot-training.md)。
 
 ## 云端算力安排
 
