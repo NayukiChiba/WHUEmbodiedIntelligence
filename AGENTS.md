@@ -20,6 +20,10 @@
 | 技能 | 适用事项 |
 | --- | --- |
 | [SwanLab Skill](.agent/skills/swanlab-skill/SKILL.md) | 用 SDK 记录实验，用 CLI 查询指标及日志，以及绘制和比较实验曲线 |
+| [Kaggle CLI](.agent/skills/kaggle-cli/SKILL.md) | 登录 Kaggle、提交和监控 Notebook、下载检查点与日志 |
+| [Kaggle Hackathon Judging](.agent/skills/kaggle-skills/hackathon-judging/SKILL.md) | 审阅和评估 Kaggle Hackathon 作品 |
+| [Kaggle Standardized Agent Exam](.agent/skills/kaggle-skills/kaggle-standardized-agent-exam/SKILL.md) | 参加 Kaggle Agent 标准化评测 |
+| [Kaggle Benchmarks](.agent/skills/kaggle-skills/write-kaggle-benchmarks/SKILL.md) | 编写、运行和管理 Kaggle Benchmark 任务 |
 
 ## 项目结构
 
