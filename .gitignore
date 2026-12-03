@@ -225,6 +225,9 @@ datasets/
 /outputs/runs/**/git/
 /outputs/runs/**/events.out.tfevents.*
 /outputs/runs/**/run.json
+/outputs/runs/**/layout.json
+/outputs/runs/**/zero-action.json
+/outputs/runs/**/checkpoint-policy.json
 /outputs/**/*.partial
 /outputs/**/*.pt
 /outputs/**/*.pth
