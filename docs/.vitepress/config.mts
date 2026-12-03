@@ -9,6 +9,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: '具身智能大作业', link: '/requirements/', activeMatch: '^/requirements/' },
+      { text: '项目路线图', link: '/plan/', activeMatch: '^/plan/' },
       { text: '环境部署', link: '/deployment/colab', activeMatch: '^/deployment/' }
     ],
     sidebar: {
@@ -29,6 +30,18 @@ export default defineConfig({
             { text: '常见问题', link: '/requirements/faq' },
             { text: '参考论文', link: '/requirements/references' },
             { text: '术语表', link: '/requirements/glossary' }
+          ]
+        }
+      ],
+      '/plan/': [
+        {
+          text: '项目路线图',
+          items: [
+            { text: '总览', link: '/plan/' },
+            { text: 'M1 环境跑通', link: '/plan/m1-environment' },
+            { text: 'M2 基线完成', link: '/plan/m2-baseline' },
+            { text: 'M3 改进与验证', link: '/plan/m3-experiments' },
+            { text: 'M4 最终提交', link: '/plan/m4-submission' }
           ]
         }
       ],
