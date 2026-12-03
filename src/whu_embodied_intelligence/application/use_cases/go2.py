@@ -16,6 +16,7 @@ def check_go2(
     simulate: SimulationBackend,
     *,
     checkpoint: Path | None = None,
+    audit: bool = False,
 ) -> dict[str, object]:
     """在注入的仿真后端执行验收计划。
 
@@ -24,11 +25,12 @@ def check_go2(
         device: 期望运行的设备。
         simulate: 实现仿真计划并返回验收记录的后端。
         checkpoint: 可选的本项目策略检查点。
+        audit: 是否收集逐步奖励的输入与分项。
 
     Returns:
         本次仿真的验收记录。
     """
-    return simulate(plan, device, checkpoint)
+    return simulate(plan, device, checkpoint, audit)
 
 
 def train_go2(run: TrainingRun, train: TrainingBackend) -> dict[str, object]:
