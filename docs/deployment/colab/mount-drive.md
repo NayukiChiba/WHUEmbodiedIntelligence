@@ -33,4 +33,4 @@ print(runs_root)
 
 ## 保存日志和权重
 
-代码、临时文件和频繁读写的数据放在 `/content`。正式实验按 run 建目录，定期把检查点和 CSV 或 TensorBoard 日志批量同步到 Drive。不同随机种子和对照组各用自己的目录，目录里保存实际使用的配置和 Git 提交号。训练输出不要等到会话结束时才首次同步。 [Colab Drive I/O 说明](https://research.google.com/colaboratory/faq.html)
+项目源码放在 `/content/code/WHUEmbodiedIntelligence/`，临时文件和频繁读写的数据使用 `/content` 的运行目录。持久产物归档到 `/content/drive/MyDrive/WHUEmbodiedIntelligence/`。正式实验按 run 建目录，定期把检查点和 CSV 或 TensorBoard 日志批量同步到 Drive。不同随机种子和对照组各用自己的目录，目录里保存实际使用的配置和 Git 提交号。训练输出不要等到会话结束时才首次同步。 [Colab Drive I/O 说明](https://research.google.com/colaboratory/faq.html)

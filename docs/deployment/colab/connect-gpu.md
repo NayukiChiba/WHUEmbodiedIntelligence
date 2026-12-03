@@ -19,4 +19,4 @@ print("GPU:", torch.cuda.get_device_name(0))
 
 ## 让 Colab 读取项目代码
 
-Notebook cell 在远端 Colab 上执行，所访问的路径也是远端路径。项目脚本准备好后，可把代码推到 Git 仓库，再在 Colab notebook 的 cell 中克隆到 `/content` 并检出指定提交。调试尚未提交的改动时，可以在 VS Code 文件资源管理器里右键选择 **Upload to Colab**，用 `!ls /content` 确认远端文件。正式实验记录 Git 提交，恢复时使用检查点记录的提交和依赖版本。安装 notebook 所需的 Python 包时用 `%pip`，让包进入当前 kernel。
+Notebook cell 在远端 Colab 上执行，所访问的路径也是远端路径。项目脚本准备好后，可把代码推到 Git 仓库，再在 Colab 中克隆到 `/content/code/WHUEmbodiedIntelligence` 并检出指定提交。调试尚未提交的改动时，可以在 VS Code 文件资源管理器里右键选择 **Upload to Colab**，用 `!ls /content/code/WHUEmbodiedIntelligence` 确认远端文件。正式实验记录 Git 提交，恢复时使用检查点记录的提交和依赖版本。安装 notebook 所需的 Python 包时用 `%pip`，让包进入当前 kernel。
