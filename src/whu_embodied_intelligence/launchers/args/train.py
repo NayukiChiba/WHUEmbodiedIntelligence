@@ -26,6 +26,6 @@ def configure_train(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--resume", type=Path, help="上个分段的本项目检查点")
     parser.add_argument(
         "--swanlab-mode",
-        choices=("online", "offline", "disabled"),
+        choices=("online", "offline"),
         help="覆盖 configs/swanlab.yaml 中的训练日志模式",
     )

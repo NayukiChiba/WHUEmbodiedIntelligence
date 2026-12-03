@@ -84,6 +84,8 @@ class SwanLabTracking:
             settings=swanlab.Settings(interactive=False),
             on_online_error="offline",
         ) as run:
+            if run.mode not in {"online", "offline"}:
+                raise RuntimeError(f"SwanLab 未进入训练记录模式：{run.mode}")
             yield run
 
 

@@ -4,7 +4,7 @@ import importlib
 import json
 import sys
 import time
-from contextlib import nullcontext, suppress
+from contextlib import suppress
 from dataclasses import asdict
 from importlib.metadata import distribution, version
 from pathlib import Path
@@ -48,13 +48,13 @@ def _write_manifest(output: Path, manifest: dict) -> None:
 
 
 def train_mjlab_go2(
-    run: TrainingRun, *, tracking: SwanLabTracking | None = None
+    run: TrainingRun, *, tracking: SwanLabTracking
 ) -> dict[str, object]:
     """在 mjlab 上执行分段训练和检查点保存。
 
     Args:
         run: 已经校验的训练计划与运行资源。
-        tracking: 可选的 SwanLab 实验记录配置。
+        tracking: 每段训练使用的 SwanLab 实验记录配置。
 
     Returns:
         配置、硬件和实际完成步数。
@@ -156,27 +156,23 @@ def train_mjlab_go2(
             "start_env_steps": start_steps,
             "parent_run_id": parent_run_id,
         }
-        experiment_context = (
-            tracking.start(run.output, name=experiment_name, config=metrics_config)
-            if tracking
-            else nullcontext()
-        )
-        with experiment_context as experiment:
-            if experiment is not None:
-                runner.swanlab_run_id = experiment.id
-                runner.cfg["logger"] = {
-                    "class_name": f"{SwanLabLogWriter.__module__}:{SwanLabLogWriter.__name__}",
-                    "experiment": experiment,
-                }
-                manifest["swanlab"] = {
-                    "id": experiment.id,
-                    "name": experiment.name,
-                    "mode": experiment.mode,
-                    "directory": str(Path(experiment.dir).relative_to(run.output)),
-                    "url": experiment.url if experiment.mode == "online" else None,
-                    "parent_run_id": parent_run_id,
-                }
-                _write_manifest(run.output, manifest)
+        with tracking.start(
+            run.output, name=experiment_name, config=metrics_config
+        ) as experiment:
+            runner.swanlab_run_id = experiment.id
+            runner.cfg["logger"] = {
+                "class_name": f"{SwanLabLogWriter.__module__}:{SwanLabLogWriter.__name__}",
+                "experiment": experiment,
+            }
+            manifest["swanlab"] = {
+                "id": experiment.id,
+                "name": experiment.name,
+                "mode": experiment.mode,
+                "directory": str(Path(experiment.dir).relative_to(run.output)),
+                "url": experiment.url if experiment.mode == "online" else None,
+                "parent_run_id": parent_run_id,
+            }
+            _write_manifest(run.output, manifest)
             started = time.perf_counter()
             try:
                 runner.learn(plan.iterations, init_at_random_ep_len=True)

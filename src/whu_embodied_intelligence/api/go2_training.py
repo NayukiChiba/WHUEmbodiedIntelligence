@@ -57,16 +57,14 @@ def run_go2_training(
     tracking_mode = (
         swanlab_mode if swanlab_mode is not None else swanlab_config.training_mode
     )
-    tracking = None
-    if tracking_mode != "disabled":
-        tracking = SwanLabTracking(
-            workspace=swanlab_config.workspace,
-            project=swanlab_config.project,
-            mode=tracking_mode,
-            api_key=read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
-            if tracking_mode == "online"
-            else "",
-        )
+    tracking = SwanLabTracking(
+        workspace=swanlab_config.workspace,
+        project=swanlab_config.project,
+        mode=tracking_mode,
+        api_key=read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
+        if tracking_mode == "online"
+        else "",
+    )
     result = train_go2(
         TrainingRun(
             plan=TrainingPlan(

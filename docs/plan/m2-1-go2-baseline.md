@@ -10,7 +10,7 @@ M2.1 在新 T4 上用项目提交 `3b5509ffc2f3e4e6f53300ca6e2ac1ffab3c98cc` 再
 
 ```bash
 python main.py train --device cuda:0 --num-envs 64 --seed 42 --mode baseline \
-  --iterations 1 --swanlab-mode disabled --output outputs/runs/m2-1-baseline
+  --iterations 1 --swanlab-mode offline --output outputs/runs/m2-1-baseline
 ```
 
 ## 观测、动作与终止

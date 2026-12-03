@@ -54,7 +54,7 @@ from getpass import getpass
 os.environ["SWANLAB_API_KEY"] = getpass("SwanLab API Key: ").strip()
 ```
 
-训练同时保存原始 TensorBoard 事件，并将 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际 PPO 指标记入私有项目。找不到密钥时，`online` 会提示并改用离线记录。可用 `--swanlab-mode offline` 显式离线记录，或用 `--swanlab-mode disabled` 仅保留 TensorBoard。对应的环境覆盖键是 `WHU_SWANLAB_TRAINING_MODE`。
+每次 PPO 训练与续训都建立 SwanLab 实验，同时保存原始 TensorBoard 事件。实验记录 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际指标。默认同步到私有项目。缺少密钥或云端暂不可用时，SDK 会保留离线记录。可用 `--swanlab-mode offline` 或 `WHU_SWANLAB_TRAINING_MODE=offline` 显式选择离线记录，联网后同步。
 
 实验的配置页包含本次实际生效的 `env` 和 `agent`，分别对应运行目录中的 `params/env.yaml` 和 `params/agent.yaml`。云端以结构化参数显示这两份配置，函数和类以限定名称记录。离线模式先记录这些参数，同步实验时一并上传。 [SwanLab 实验配置](https://docs.swanlab.cn/guide_cloud/experiment_track/set-experiment-config.html)
 
