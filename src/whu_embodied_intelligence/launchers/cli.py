@@ -2,8 +2,9 @@
 
 import argparse
 
-from whu_embodied_intelligence.api import run_go2_baseline
+from whu_embodied_intelligence.api import run_go2_baseline, run_go2_training
 from whu_embodied_intelligence.launchers.args.go2 import configure_go2
+from whu_embodied_intelligence.launchers.args.train import configure_train
 
 
 def run_cli() -> None:
@@ -12,6 +13,10 @@ def run_cli() -> None:
     commands = parser.add_subparsers(dest="command")
     go2 = commands.add_parser("go2", help="验证 Go2 基线")
     configure_go2(go2)
+    go2.set_defaults(handler=run_go2_baseline)
+    train = commands.add_parser("train", help="训练或恢复 Go2 PPO")
+    configure_train(train)
+    train.set_defaults(handler=run_go2_training)
     args = parser.parse_args()
 
     if args.command is None:
@@ -19,11 +24,14 @@ def run_cli() -> None:
         return
 
     try:
-        run_go2_baseline(device=args.device, output=args.output)
+        options = vars(args)
+        handler = options.pop("handler")
+        options.pop("command")
+        handler(**options)
     except ImportError as exc:
         parser.exit(
             1,
             f"Go2 仿真环境缺少依赖：{exc}。请查看 docs/deployment/colab/robot-training.md\n",
         )
     except (OSError, RuntimeError, ValueError) as exc:
-        parser.exit(1, f"Go2 基线验证失败：{exc}\n")
+        parser.exit(1, f"Go2 运行失败：{exc}\n")

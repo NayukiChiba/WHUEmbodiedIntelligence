@@ -1,0 +1,12 @@
+device: cuda:0
+num_envs: 64
+iterations: 10
+seed: 42
+mode: baseline
+save_interval: 5
+action_rate_factor: 1.0
+curriculum:
+  expand_at_iteration: 300
+gyroscope:
+  std_rad_s: 0.10
+  tau_seconds: 3.0
