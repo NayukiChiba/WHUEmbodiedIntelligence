@@ -47,15 +47,7 @@ SwanLab 0.10.6 将 `SWANLAB_PROJECT` 解析为项目配置对象。项目名在 
 
 ## 记录 Go2 PPO 正式训练 {#go2-ppo-swanlab}
 
-从 `notebooks/colab/main.ipynb` 开始训练时，按准备单元格在独立 Go2 环境安装 SwanLab。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。在 **Colab 克隆出来的仓库根目录** 的 `.env` 填写工作空间和密钥，或在启动训练前通过隐藏输入设置当前 kernel 的环境变量。 [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
-
-```python
-import os
-from getpass import getpass
-
-os.environ["WHU_SWANLAB_WORKSPACE"] = getpass("SwanLab 工作空间：").strip()
-os.environ["SWANLAB_API_KEY"] = getpass("SwanLab API Key: ").strip()
-```
+打开 `notebooks/colab/main.ipynb`。在 Colab 的 **Secrets** 中添加 `WHU_SWANLAB_WORKSPACE` 和 `SWANLAB_API_KEY`，并授予当前 Notebook 访问权限。「准备工作」会在独立 Go2 环境安装 SwanLab，用 Colab SDK 读取 Secrets，再由训练进程继承配置。也可以在远端源码目录的 `.env` 中配置两项。默认使用 `configs/swanlab.yaml` 中的 `training_mode: online`。 [Colab Secrets SDK](https://github.com/googlecolab/colabtools/blob/main/google/colab/userdata.py) · [SwanLab 运行模式](https://docs.swanlab.cn/api/py-init.html)
 
 每次 PPO 训练与续训都建立 SwanLab 实验，同时保存原始 TensorBoard 事件。实验记录 `Train/mean_reward`、`Train/mean_episode_length`、`Loss/surrogate`、`Perf/total_fps` 等实际指标。默认同步到私有项目。缺少密钥或云端暂不可用时，SDK 会保留离线记录。可用 `--swanlab-mode offline` 或 `WHU_SWANLAB_TRAINING_MODE=offline` 显式选择离线记录，联网后同步。
 

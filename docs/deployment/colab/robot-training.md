@@ -4,9 +4,9 @@
 
 ## 验证 Go2 基线（M1.2） {#go2-baseline}
 
-在 VS Code 打开 `notebooks/colab/main.ipynb`，选择 Colab T4 kernel。「准备工作」默认将源码放在 `/content/code/WHUEmbodiedIntelligence`。可以修改 `project_dir` 指定已有源码，或在首次克隆前修改 `project_ref`。运行准备单元格并授权 Drive。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md)
+在 Colab 网页或 VS Code 打开 `notebooks/colab/main.ipynb`，选择 T4 GPU。首次使用时在 Colab Secrets 中添加 `WHU_SWANLAB_WORKSPACE` 和 `SWANLAB_API_KEY`，授予 Notebook 访问权限，再按顺序运行「准备工作」并授权 Drive。准备工作会读取 Secrets 并检查 CUDA。 [GPU 连接](./connect-gpu.md) · [Drive 挂载](./mount-drive.md) · [SwanLab 配置](./swanlab.md#go2-ppo-swanlab)
 
-准备工作用 uv 将 Unitree 基线安装到 `/content/py-env/WHUEmbodiedIntelligence`。环境目录名取自项目目录名，同一运行时内的多个项目可以各用自己的 Python 环境。运行单元格从 `configs/paths.yaml` 读取产物目录，在 Colab 调用 `main.py go2`，结束后把 `report.json`、`simulation.log` 和依赖清单同步到 Drive。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
+准备工作默认将源码放在 `/content/code/WHUEmbodiedIntelligence`。可以修改 `project_dir` 指定已有源码，或在首次克隆前修改 `project_ref`。uv 将 Unitree 基线和 SwanLab 安装到 `/content/py-env/WHUEmbodiedIntelligence`，在该环境中使用 protobuf 6.33.6 处理两者的依赖冲突。运行单元格从 `configs/paths.yaml` 读取产物目录，在 Colab 调用 `main.py go2`，结束后把 `report.json`、`simulation.log` 和依赖清单同步到 Drive。环境已装好时，直接重跑运行单元格。 [Unitree 安装说明](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/doc/setup_en.md)
 
 默认在 CUDA 上启动两个仿真环境，重置后执行五步零动作。查看报告中的 GPU 型号、控制步数和张量形状，并在对应 Issue 记录验收结果。 [M1.2 阶段任务](../../plan/m1-environment.md#m1-2)
 
