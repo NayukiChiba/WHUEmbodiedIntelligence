@@ -6,6 +6,8 @@
 
 项目使用 Python 3.13。在仓库根目录运行 `uv run -m main --help`，uv 会安装项目并启动命令行。在配置好 Unitree/mjlab 和 PyTorch 的训练环境中，运行 `uv run -m main go2` 验证 Go2 基线。 [版本与依赖配置](pyproject.toml) · [环境安装与验收](docs/deployment/colab/robot-training.md)
 
+每次执行 `uv run --no-sync -m main train …` 都会先验证设备、输出和 SwanLab 配置。部署时也可单独运行 `uv run --no-sync tests/server/check_train_environment.py`，额外执行几步 Go2 仿真。
+
 ## 云端算力安排
 
 机器人仿真和强化学习训练的算力需求较高，因此本项目使用云端 GPU。
