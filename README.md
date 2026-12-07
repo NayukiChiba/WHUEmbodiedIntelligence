@@ -4,7 +4,7 @@
 
 ## 开发环境
 
-项目的 Python 工具配置使用 Python 3.13，版本约束见 [pyproject.toml](pyproject.toml)。在训练环境中从仓库根目录运行 `python main.py go2`，验证 Go2 基线。环境安装与验收说明见 [Colab 基线部署](docs/deployment/colab/robot-training.md)。
+项目使用 Python 3.13。在仓库根目录运行 `uv run -m main --help`，uv 会安装项目并启动命令行。在配置好 Unitree/mjlab 和 PyTorch 的训练环境中，运行 `uv run -m main go2` 验证 Go2 基线。 [版本与依赖配置](pyproject.toml) · [环境安装与验收](docs/deployment/colab/robot-training.md)
 
 ## 云端算力安排
 
