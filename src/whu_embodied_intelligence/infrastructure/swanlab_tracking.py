@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from types import FunctionType
@@ -36,13 +36,11 @@ class SwanLabTracking:
         workspace: SwanLab 工作空间。
         project: 工作空间中的私有项目。
         mode: 在线记录或离线记录。
-        api_key: 仅供在线登录使用的凭据。
     """
 
     workspace: str
     project: str
     mode: str
-    api_key: str = field(repr=False)
 
     def __post_init__(self) -> None:
         if self.mode not in {"online", "offline"}:
@@ -68,19 +66,12 @@ class SwanLabTracking:
         """
         import swanlab
 
-        mode = self.mode
-        if mode == "online":
-            if self.api_key:
-                swanlab.login(api_key=self.api_key, save=False)
-            else:
-                print("SwanLab 未读取到 SWANLAB_API_KEY，本次指标将离线保存。")
-                mode = "offline"
         with swanlab.init(
             workspace=self.workspace,
             project=self.project,
             public=False,
             name=name,
-            mode=mode,
+            mode=self.mode,
             log_dir=str(output / "swanlab"),
             config=json.loads(json.dumps(config, default=_serialize_config_value)),
             settings=swanlab.Settings(interactive=False),

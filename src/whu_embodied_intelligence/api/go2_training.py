@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from functools import partial
 from pathlib import Path
 
@@ -16,6 +17,9 @@ from configs import (
 from whu_embodied_intelligence.application.ports.go2 import TrainingRun
 from whu_embodied_intelligence.application.use_cases.go2 import train_go2
 from whu_embodied_intelligence.domain.go2 import GyroscopeNoise, TrainingPlan
+from whu_embodied_intelligence.infrastructure.go2_preflight import (
+    check_training_environment,
+)
 
 
 def run_go2_training(
@@ -61,6 +65,43 @@ def run_go2_training(
             overlay=paths.experiments_dir / f"{experiment}.yaml",
         )
 
+    output = output.expanduser().resolve()
+    if model_output is None and output.is_relative_to(paths.runs_dir):
+        model_output = paths.model_dir / output.relative_to(paths.runs_dir)
+    tracking_mode = (
+        swanlab_mode if swanlab_mode is not None else swanlab_config.training_mode
+    )
+    run = TrainingRun(
+        plan=TrainingPlan(
+            task=go2_baseline_config.task,
+            num_envs=config.num_envs if num_envs is None else num_envs,
+            iterations=config.iterations if iterations is None else iterations,
+            seed=config.seed if seed is None else seed,
+            save_interval=config.save_interval,
+            expand_at_iteration=config.curriculum.expand_at_iteration,
+            action_rate_factor=(
+                config.action_rate_factor
+                if action_rate_factor is None
+                else action_rate_factor
+            ),
+            gyroscope=GyroscopeNoise(
+                mode=config.mode if mode is None else mode,
+                std_rad_s=config.gyroscope.std_rad_s,
+                tau_seconds=config.gyroscope.tau_seconds,
+            ),
+        ),
+        device=config.device if device is None else device,
+        output=output,
+        resume=resume,
+        model_output=model_output,
+    )
+    api_key = (
+        read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
+        if tracking_mode == "online"
+        else ""
+    )
+
+    print("检查 Go2 训练环境", file=sys.stderr, flush=True)
     from whu_embodied_intelligence.infrastructure.go2_training import (
         train_mjlab_go2,
     )
@@ -68,45 +109,18 @@ def run_go2_training(
         SwanLabTracking,
     )
 
-    output = output.expanduser().resolve()
-    if model_output is None and output.is_relative_to(paths.runs_dir):
-        model_output = paths.model_dir / output.relative_to(paths.runs_dir)
-    tracking_mode = (
-        swanlab_mode if swanlab_mode is not None else swanlab_config.training_mode
+    check_training_environment(
+        run,
+        workspace=swanlab_config.workspace,
+        project=swanlab_config.project,
+        swanlab_mode=tracking_mode,
+        api_key=api_key,
     )
     tracking = SwanLabTracking(
         workspace=swanlab_config.workspace,
         project=swanlab_config.project,
         mode=tracking_mode,
-        api_key=read_secret("SWANLAB_API_KEY", env_file=paths.env_file)
-        if tracking_mode == "online"
-        else "",
     )
-    result = train_go2(
-        TrainingRun(
-            plan=TrainingPlan(
-                task=go2_baseline_config.task,
-                num_envs=config.num_envs if num_envs is None else num_envs,
-                iterations=config.iterations if iterations is None else iterations,
-                seed=config.seed if seed is None else seed,
-                save_interval=config.save_interval,
-                expand_at_iteration=config.curriculum.expand_at_iteration,
-                action_rate_factor=(
-                    config.action_rate_factor
-                    if action_rate_factor is None
-                    else action_rate_factor
-                ),
-                gyroscope=GyroscopeNoise(
-                    mode=config.mode if mode is None else mode,
-                    std_rad_s=config.gyroscope.std_rad_s,
-                    tau_seconds=config.gyroscope.tau_seconds,
-                ),
-            ),
-            device=config.device if device is None else device,
-            output=output,
-            resume=resume,
-            model_output=model_output,
-        ),
-        train=partial(train_mjlab_go2, tracking=tracking),
-    )
+    print("Go2 训练环境检查通过", file=sys.stderr, flush=True)
+    result = train_go2(run, train=partial(train_mjlab_go2, tracking=tracking))
     print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -59,11 +59,7 @@ def train_mjlab_go2(
         配置、硬件和实际完成步数。
     """
     plan = run.plan
-    if run.resume is not None and not run.resume.is_file():
-        raise FileNotFoundError(f"检查点不存在：{run.resume}")
     device = torch.device(run.device)
-    if device.type == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError("当前 Python 无法使用 CUDA")
 
     configure_torch_backends()
     importlib.import_module("src.tasks")
