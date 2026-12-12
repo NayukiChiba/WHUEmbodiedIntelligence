@@ -14,10 +14,10 @@ from configs import (
     read_secret,
     swanlab_config,
 )
-from whu_embodied_intelligence.application.ports.go2 import TrainingRun
-from whu_embodied_intelligence.application.use_cases.go2 import train_go2
-from whu_embodied_intelligence.domain.go2 import GyroscopeNoise, TrainingPlan
-from whu_embodied_intelligence.infrastructure.go2_preflight import (
+from go2locomotion.application.ports.go2 import TrainingRun
+from go2locomotion.application.use_cases.go2 import train_go2
+from go2locomotion.domain.go2 import GyroscopeNoise, TrainingPlan
+from go2locomotion.infrastructure.go2_preflight import (
     check_training_environment,
 )
 
@@ -102,10 +102,10 @@ def run_go2_training(
     )
 
     print("检查 Go2 训练环境", file=sys.stderr, flush=True)
-    from whu_embodied_intelligence.infrastructure.go2_training import (
+    from go2locomotion.infrastructure.go2_training import (
         train_mjlab_go2,
     )
-    from whu_embodied_intelligence.infrastructure.swanlab_tracking import (
+    from go2locomotion.infrastructure.swanlab_tracking import (
         SwanLabTracking,
     )
 

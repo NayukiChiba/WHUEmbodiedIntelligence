@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from whu_embodied_intelligence.application.ports.go2 import (
+from go2locomotion.application.ports.go2 import (
     SimulationBackend,
     TrainingBackend,
     TrainingRun,
 )
-from whu_embodied_intelligence.domain.go2 import SimulationPlan
+from go2locomotion.domain.go2 import SimulationPlan
 
 
 def check_go2(

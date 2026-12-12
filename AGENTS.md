@@ -29,7 +29,7 @@
 
 ```text
 main.py                   # 项目唯一运行入口
-src/whu_embodied_intelligence/
+src/go2locomotion/
 ├── domain/               # Go2 仿真、训练与观测噪声的领域规则
 ├── application/          # 应用用例及依赖接口
 ├── api/                  # 组装公开应用操作
@@ -56,7 +56,7 @@ tests/
 └── swanlab/              # 实验登录及指标上传验证 notebook
 ```
 
-- 在所需环境中从根目录执行 `python main.py <command>`。业务代码放在 `src/whu_embodied_intelligence/`，按职责区分领域、应用、基础设施、接口和启动层。依赖从外层指向内层。
+- 在所需环境中从根目录执行 `python main.py <command>`。业务代码放在 `src/go2locomotion/`，按职责区分领域、应用、基础设施、接口和启动层。依赖从外层指向内层。
 - `README.md` 提供仓库简介和开发入口。课程要求集中在 `docs/requirements/`，实验环境操作说明集中在 `docs/deployment/`。
 - 核对课程约束时，从[作业总览](docs/requirements/index.md)进入。配置 Colab、挂载 Drive、记录实验或恢复训练时，查阅[环境部署指南](docs/deployment/colab.md)。
 

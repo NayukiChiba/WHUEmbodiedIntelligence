@@ -5,7 +5,7 @@ from mjlab.envs import ManagerBasedRlEnv, ManagerBasedRlEnvCfg
 from mjlab.envs.mdp import builtin_sensor
 from mjlab.managers import ObservationTermCfg
 
-from whu_embodied_intelligence.domain.go2 import GyroscopeNoise
+from go2locomotion.domain.go2 import GyroscopeNoise
 
 
 class GyroscopeBias:

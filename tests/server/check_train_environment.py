@@ -10,21 +10,21 @@ from platform import python_version
 
 
 def _check_project() -> None:
-    project = distribution("whu-embodied-intelligence").metadata
+    project = distribution("go2locomotion").metadata
     expected = Path(".python-version").read_text(encoding="utf-8").strip()
     python = python_version()
     if python != expected and not python.startswith(f"{expected}."):
         raise RuntimeError(f"当前 Python 为 {python}，项目指定 {expected}")
 
-    import_module("whu_embodied_intelligence.launchers.cli")
+    import_module("go2locomotion.launchers.cli")
     print(f"Python {python}，项目版本 {project['Version']}")
 
 
 def _check_go2(device: str | None, checkpoint: Path | None) -> None:
     from configs import go2_training_config
-    from whu_embodied_intelligence.api import run_go2_baseline
+    from go2locomotion.api import run_go2_baseline
 
-    import_module("whu_embodied_intelligence.infrastructure.go2_training")
+    import_module("go2locomotion.infrastructure.go2_training")
     import_module("torch.utils.tensorboard")
     run_go2_baseline(
         device=device or go2_training_config.device,
@@ -35,7 +35,7 @@ def _check_go2(device: str | None, checkpoint: Path | None) -> None:
 
 def _check_output_directories() -> None:
     from configs import paths
-    from whu_embodied_intelligence.infrastructure.go2_preflight import (
+    from go2locomotion.infrastructure.go2_preflight import (
         probe_output_directories,
     )
 
@@ -46,7 +46,7 @@ def _check_output_directories() -> None:
 
 def _check_swanlab(mode: str | None) -> None:
     from configs import paths, read_secret, swanlab_config
-    from whu_embodied_intelligence.infrastructure.go2_preflight import check_swanlab
+    from go2locomotion.infrastructure.go2_preflight import check_swanlab
 
     mode = mode or swanlab_config.training_mode
     check_swanlab(

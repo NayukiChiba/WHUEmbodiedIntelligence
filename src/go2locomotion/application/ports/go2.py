@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from whu_embodied_intelligence.domain.go2 import SimulationPlan, TrainingPlan
+from go2locomotion.domain.go2 import SimulationPlan, TrainingPlan
 
 
 @dataclass(frozen=True)

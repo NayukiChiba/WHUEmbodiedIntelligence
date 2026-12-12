@@ -13,7 +13,7 @@ from mjlab.rl import RslRlVecEnvWrapper
 from mjlab.rl.runner import MjlabOnPolicyRunner
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
 
-from whu_embodied_intelligence.domain.go2 import SimulationPlan
+from go2locomotion.domain.go2 import SimulationPlan
 
 
 def _check_values(values: torch.Tensor, label: str, device: torch.device) -> None:

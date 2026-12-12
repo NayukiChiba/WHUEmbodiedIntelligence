@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 from configs import go2_baseline_config
-from whu_embodied_intelligence.application.use_cases.go2 import check_go2
-from whu_embodied_intelligence.domain.go2 import SimulationPlan
+from go2locomotion.application.use_cases.go2 import check_go2
+from go2locomotion.domain.go2 import SimulationPlan
 
 
 def run_go2_baseline(
@@ -23,7 +23,7 @@ def run_go2_baseline(
         checkpoint: 可选的本项目检查点，传入时以策略动作进行仿真。
         audit: 是否在验收记录中附上单步奖励及其输入。
     """
-    from whu_embodied_intelligence.infrastructure.go2_simulation import check_simulation
+    from go2locomotion.infrastructure.go2_simulation import check_simulation
 
     config = go2_baseline_config
     report = check_go2(

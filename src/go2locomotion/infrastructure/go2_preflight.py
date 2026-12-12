@@ -6,7 +6,7 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from whu_embodied_intelligence.application.ports.go2 import TrainingRun
+from go2locomotion.application.ports.go2 import TrainingRun
 
 
 def probe_output_directories(*directories: Path) -> None:

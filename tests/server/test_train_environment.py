@@ -125,7 +125,7 @@ def test_swanlab_rejects_unsuccessful_login(swanlab_login):
 
 
 def test_go2_runs_the_baseline_with_the_requested_checkpoint(monkeypatch):
-    from whu_embodied_intelligence import api
+    from go2locomotion import api
 
     check_import = Mock()
     baseline = Mock()
@@ -137,7 +137,7 @@ def test_go2_runs_the_baseline_with_the_requested_checkpoint(monkeypatch):
     preflight._check_go2("cuda:1", checkpoint)
 
     assert [call.args[0] for call in check_import.call_args_list] == [
-        "whu_embodied_intelligence.infrastructure.go2_training",
+        "go2locomotion.infrastructure.go2_training",
         "torch.utils.tensorboard",
     ] * 2
     assert [call.kwargs for call in baseline.call_args_list] == [
@@ -159,7 +159,7 @@ def test_project_reports_incompatible_python(monkeypatch, tmp_path):
 
 
 def test_preflight_leaves_nested_run_directories_for_training(tmp_path):
-    from whu_embodied_intelligence.infrastructure.go2_preflight import (
+    from go2locomotion.infrastructure.go2_preflight import (
         check_training_outputs,
     )
 
@@ -178,8 +178,8 @@ def test_preflight_leaves_nested_run_directories_for_training(tmp_path):
 def test_train_command_checks_before_each_run(monkeypatch, tmp_path, resume, fails):
     import sys
 
-    from whu_embodied_intelligence.api import go2_training
-    from whu_embodied_intelligence.launchers.cli import run_cli
+    from go2locomotion.api import go2_training
+    from go2locomotion.launchers.cli import run_cli
 
     calls = Mock()
     if fails:
@@ -189,12 +189,12 @@ def test_train_command_checks_before_each_run(monkeypatch, tmp_path, resume, fai
     fake_tracking = SimpleNamespace(SwanLabTracking=SimpleNamespace)
     monkeypatch.setitem(
         sys.modules,
-        "whu_embodied_intelligence.infrastructure.go2_training",
+        "go2locomotion.infrastructure.go2_training",
         fake_backend,
     )
     monkeypatch.setitem(
         sys.modules,
-        "whu_embodied_intelligence.infrastructure.swanlab_tracking",
+        "go2locomotion.infrastructure.swanlab_tracking",
         fake_tracking,
     )
     monkeypatch.setattr(go2_training, "check_training_environment", calls.check)

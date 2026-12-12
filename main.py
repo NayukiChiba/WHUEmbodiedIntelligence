@@ -1,6 +1,6 @@
 """课程项目的统一启动入口。"""
 
-from whu_embodied_intelligence.launchers.cli import run_cli
+from go2locomotion.launchers.cli import run_cli
 
 
 def main() -> None:

@@ -16,7 +16,7 @@ from mjlab.rl.runner import MjlabOnPolicyRunner
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
 from mjlab.utils.torch import configure_torch_backends
 
-from whu_embodied_intelligence.application.ports.go2 import TrainingRun
+from go2locomotion.application.ports.go2 import TrainingRun
 
 from .gyroscope import configure_gyroscope
 from .swanlab_tracking import SwanLabLogWriter, SwanLabTracking

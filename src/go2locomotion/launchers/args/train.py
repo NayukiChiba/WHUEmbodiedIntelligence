@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from whu_embodied_intelligence.domain.go2 import GYROSCOPE_MODES
+from go2locomotion.domain.go2 import GYROSCOPE_MODES
 
 
 def configure_train(parser: argparse.ArgumentParser) -> None:
