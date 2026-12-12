@@ -5,6 +5,8 @@ seed: 42
 mode: baseline
 save_interval: 5
 action_rate_factor: 1.0
+progress_weight: 0.0
+angular_tracking_factor: 1.0
 curriculum:
   expand_at_iteration: 300
 gyroscope:
