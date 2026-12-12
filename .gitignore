@@ -240,6 +240,11 @@ datasets/
 # 日志
 logs/
 results/
+# 只保留 Go2 报告所需的主实验表格与图，原始数据留在 runs 下的 raw 目录。
+!/outputs/figures/go2study-*/results/
+/outputs/figures/go2study-*/results/*
+!/outputs/figures/go2study-*/results/*.csv
+!/outputs/figures/go2study-*/results/*.png
 
 # Jupyter记录
 .checkpoints/
