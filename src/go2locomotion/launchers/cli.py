@@ -26,7 +26,9 @@ def run_cli() -> None:
     study = commands.add_parser("study", help="运行或复核 Go2 对照实验")
     configure_study(study)
     study.set_defaults(handler=run_go2_study)
-    evaluation = commands.add_parser("evaluate", help="在配对场景下评估 Go2 权重")
+    evaluation = commands.add_parser(
+        "eval", aliases=["evaluate"], help="评估指定权重或最近完成的训练"
+    )
     configure_evaluation(evaluation)
     evaluation.set_defaults(handler=run_go2_evaluation)
     args = parser.parse_args()

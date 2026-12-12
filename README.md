@@ -6,7 +6,20 @@
 
 项目使用 Python 3.13。在仓库根目录运行 `uv run -m main --help`，uv 会安装项目并启动命令行。在配置好 Unitree/mjlab 和 PyTorch 的训练环境中，运行 `uv run -m main go2` 验证 Go2 基线。 [版本与依赖配置](pyproject.toml) · [环境安装与验收](docs/deployment/colab/robot-training.md)
 
-每次执行 `uv run --no-sync -m main train …` 都会先验证设备、输出和 SwanLab 配置。部署时也可单独运行 `uv run --no-sync tests/server/check_train_environment.py`，额外执行几步 Go2 仿真。
+## 训练和评估
+
+在已配置仿真依赖、CUDA 和 SwanLab 的环境中，按需单独运行以下命令。
+
+```bash
+python main.py train  # 按配置训练，自动创建日志和模型目录
+python main.py eval   # 评估最近一次已完成且保留权重的标准训练
+```
+
+VS Code 安装 Python Debugger 后，在“运行和调试”中选择“Go2 训练”或“Go2 评估”，按 F5 执行所选任务。使用当前 Python 解释器，不会自动连接 Colab。
+
+默认训练 10 次 PPO 更新。要固定使用某个实验，在 [go2_training.yaml](configs/go2_training.yaml) 中设置 `default_experiment`，例如 `go2_baseline_audit` 只更新一次。[切换实验](docs/deployment/colab/robot-training.md#experiment-configs) · [指定评估权重](docs/deployment/go2study.md)
+
+每次执行 `python main.py train` 都会先验证设备、输出和 SwanLab 配置。部署时也可单独运行 `uv run --no-sync tests/server/check_train_environment.py`，额外执行几步 Go2 仿真。
 
 ## Go2 对照实验
 

@@ -2,7 +2,6 @@
 
 import csv
 import hashlib
-import json
 import math
 from copy import deepcopy
 from dataclasses import asdict
@@ -29,6 +28,8 @@ from go2locomotion.domain.study import (
     STEPS,
 )
 from go2locomotion.domain.study_metrics import score_episode
+
+from .storage import training_manifest
 
 TASK = "Unitree-GO2-Flat"
 DEVICE = "cuda:0"
@@ -117,7 +118,14 @@ def scenario_config(slope: bool, size: int, seed: int, history: list):
 
 
 @torch.no_grad()
-def evaluate(checkpoints: tuple[Path, ...], output: Path, seed: int) -> None:
+def evaluate(
+    checkpoints: tuple[Path, ...],
+    output: Path,
+    seed: int,
+    *,
+    runs_dir: Path,
+    model_dir: Path,
+) -> None:
     """确定性推理采用冻结的 Actor 归一化，各模型共享相同评估序列。"""
     output.mkdir(parents=True, exist_ok=False)
     noise = _sensor_sequences(seed)
@@ -139,7 +147,7 @@ def evaluate(checkpoints: tuple[Path, ...], output: Path, seed: int) -> None:
             policies = []
             metadata = []
             for checkpoint in checkpoints:
-                manifest = json.loads((checkpoint.parent / "run.json").read_text())
+                manifest = training_manifest(checkpoint, runs_dir, model_dir)
                 runner.load(
                     str(checkpoint), load_cfg={"actor": True}, map_location=DEVICE
                 )

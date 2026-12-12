@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Go2 训练 (train)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "args": ["train"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Go2 评估 (eval)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "args": ["eval"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

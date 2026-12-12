@@ -259,6 +259,9 @@ results/
 .kiro
 .antigravity/
 .vscode/
+!/.vscode/
+/.vscode/*
+!/.vscode/launch.json
 .shared/
 .idea/
 
