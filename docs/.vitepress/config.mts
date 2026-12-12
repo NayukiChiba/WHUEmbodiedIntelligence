@@ -41,6 +41,7 @@ export default defineConfig({
             { text: 'M1 环境跑通', link: '/plan/m1-environment' },
             { text: 'M2 基线完成', link: '/plan/m2-baseline' },
             { text: 'M3 改进与验证', link: '/plan/m3-experiments' },
+            { text: 'Go2 对照实验记录', link: '/plan/go2study' },
             { text: 'M4 最终提交', link: '/plan/m4-submission' }
           ]
         }
@@ -54,6 +55,7 @@ export default defineConfig({
             { text: '挂载 Google Drive', link: '/deployment/colab/mount-drive' },
             { text: '用 SwanLab 记录实验', link: '/deployment/colab/swanlab' },
             { text: '跑通保存和断点续训', link: '/deployment/colab/resume-training' },
+            { text: '复现 Go2 对照实验', link: '/deployment/go2study' },
             { text: '接入正式机器人训练', link: '/deployment/colab/robot-training' }
           ]
         }
