@@ -1,5 +1,6 @@
 config_dir: configs
 experiments_dir: configs/experiments
+snapshots_dir: configs/snapshots
 env_file: .env
 output_dir: outputs
 study_dir: outputs/runs/go2study/raw
