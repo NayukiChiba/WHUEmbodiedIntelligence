@@ -1,6 +1,6 @@
-# WHUEmbodiedIntelligence
+# go2locomotion
 
-《强化学习与机器人控制》课程项目仓库。
+《强化学习与机器人控制》课程四足机器人赛道项目。使用 Unitree Go2 在仿真中训练和评估速度跟踪策略。
 
 ## 开发环境
 

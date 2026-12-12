@@ -1,6 +1,6 @@
 # M2.1 Go2 基线核对
 
-基线任务为 `Unitree-GO2-Flat`。本页从 M1 在 Colab T4 实际使用的配置出发，记录 Go2 平地速度跟踪任务和逐步仿真核对结果。 [Issue #6](https://github.com/NayukiChiba/WHUEmbodiedIntelligence/issues/6)
+基线任务为 `Unitree-GO2-Flat`。本页从 M1 在 Colab T4 实际使用的配置出发，记录 Go2 平地速度跟踪任务和逐步仿真核对结果。 [Issue #6](https://github.com/NayukiChiba/go2locomotion/issues/6)
 
 ## 版本与配置快照
 

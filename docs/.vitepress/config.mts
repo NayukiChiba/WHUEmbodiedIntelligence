@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
-  title: '具身智能课程项目',
+  title: 'Go2 四足机器人强化学习运动控制',
   description: '强化学习与机器人控制课程项目文档',
   lang: 'zh-CN',
   base: process.env.DOCS_BASE || '/',

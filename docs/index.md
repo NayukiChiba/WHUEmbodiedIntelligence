@@ -2,8 +2,8 @@
 layout: home
 
 hero:
-  name: 具身智能课程项目
-  text: 强化学习与机器人控制
+  name: Go2 四足机器人
+  text: 强化学习运动控制
   tagline: 查阅课程大作业要求，了解选题、实验安排和环境部署。
   actions:
     - theme: brand
