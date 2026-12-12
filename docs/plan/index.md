@@ -25,6 +25,8 @@ description: Go2 课程项目从环境验证到最终交付的 19 个执行节�
 
 **截止 2026-12-18，提交基线结果和 1–2 页改进方案书。**
 
+12 月 12 日已完成 Colab 三种子训练和 180 个基线评估回合。Kaggle 跨会话续训仍待验证。[基线结果](./m2-baseline.md#m2-4) · [改进方案](./m2-baseline.md#proposal) · [对照结果与局限](./m2-baseline.md#comparison)
+
 | 执行节点 | 完成标志 |
 | --- | --- |
 | [核对状态、动作与奖励](./m2-baseline.md#m2-1) | 有可核查的基线配置、奖励公式和随机化记录。 |
@@ -59,4 +61,4 @@ description: Go2 课程项目从环境验证到最终交付的 19 个执行节�
 
 ## 执行方式
 
-Colab T4 用于日常调试和短训，Kaggle 用于分段长训。Google Drive 归档原始日志、检查点与评估结果，SwanLab 用于查看实验进度。逐步开 Issue 时，从对应节点提取输入、验收条件和产物位置，在 Issue 中确定本次使用的命令和参数。 [环境部署](../deployment/colab.md) · [技术要求](../requirements/technical.md) · [提交规范](../requirements/submission.md)
+Colab T4 已用于调试、正式训练和评估。Kaggle 是计划用于分段长训的另一平台。Google Drive 归档原始日志、检查点与评估结果，SwanLab 用于查看实验进度。逐步开 Issue 时，从对应节点提取输入、验收条件和产物位置，在 Issue 中确定本次使用的命令和参数。 [环境部署](../deployment/colab.md) · [技术要求](../requirements/technical.md) · [提交规范](../requirements/submission.md)
