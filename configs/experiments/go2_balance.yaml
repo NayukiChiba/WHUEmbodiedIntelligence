@@ -1,0 +1,9 @@
+mode: drift
+progress_weight: 4.0
+angular_tracking_factor: 2.5
+num_envs: 512
+iterations: 500
+save_interval: 50
+seeds: [42, 43, 44]
+curriculum:
+  expand_at_iteration: 300

@@ -84,6 +84,8 @@ def run_go2_training(
                 if action_rate_factor is None
                 else action_rate_factor
             ),
+            progress_weight=config.progress_weight,
+            angular_tracking_factor=config.angular_tracking_factor,
             gyroscope=GyroscopeNoise(
                 mode=config.mode if mode is None else mode,
                 std_rad_s=config.gyroscope.std_rad_s,

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import torch
 from mjlab.envs import ManagerBasedRlEnv
+from mjlab.managers import RewardTermCfg
 from mjlab.rl import RslRlVecEnvWrapper
 from mjlab.rl.runner import MjlabOnPolicyRunner
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg
@@ -20,6 +21,14 @@ from go2locomotion.application.ports.go2 import TrainingRun
 
 from .gyroscope import configure_gyroscope
 from .swanlab_tracking import SwanLabLogWriter, SwanLabTracking
+
+
+def tracking_progress(env: ManagerBasedRlEnv) -> torch.Tensor:
+    """用相对于静止时减少的水平速度误差奖励前进，同时惩罚反向和超调。"""
+    command = env.command_manager.get_command("twist")[:, :2]
+    velocity = env.scene["robot"].data.root_link_lin_vel_b[:, :2]
+    reduction = command.norm(dim=1) - (command - velocity).norm(dim=1)
+    return reduction.clamp(-1.0, 1.0)
 
 
 class CheckpointRunner(MjlabOnPolicyRunner):
@@ -76,6 +85,11 @@ def train_mjlab_go2(
     course = env_cfg.curriculum["command_vel"].params["velocity_stages"]
     course[-1]["step"] = plan.expand_at_iteration * agent_cfg.num_steps_per_env
     env_cfg.rewards["action_rate_l2"].weight *= plan.action_rate_factor
+    env_cfg.rewards["track_angular_velocity"].weight *= plan.angular_tracking_factor
+    if plan.progress_weight:
+        env_cfg.rewards["tracking_progress"] = RewardTermCfg(
+            func=tracking_progress, weight=plan.progress_weight
+        )
     configure_gyroscope(env_cfg, plan.gyroscope, noise_seed=plan.seed)
 
     model_directory = run.model_output or run.output
@@ -140,6 +154,10 @@ def train_mjlab_go2(
         experiment_name = (
             f"{plan.task}-PPO-{plan.gyroscope.mode}-seed{plan.seed}-{phase}"
         )
+        if plan.progress_weight:
+            experiment_name += f"-progress{plan.progress_weight:g}"
+        if plan.angular_tracking_factor != 1:
+            experiment_name += f"-angular{plan.angular_tracking_factor:g}"
         metrics_config = {
             **plan_snapshot,
             **noise_snapshot,

@@ -77,6 +77,8 @@ class TrainingPlan:
         save_interval: 两次周期性检查点之间的 PPO 更新数。
         expand_at_iteration: 指令速度课程扩展阶段的起始更新数。
         action_rate_factor: 基线动作变化惩罚的倍率。
+        progress_weight: 相对静止状态的速度跟踪增益权重。
+        angular_tracking_factor: 角速度跟踪奖励倍率。
         gyroscope: 策略观测使用的陀螺仪零偏模型。
     """
 
@@ -88,10 +90,19 @@ class TrainingPlan:
     expand_at_iteration: int
     action_rate_factor: float
     gyroscope: GyroscopeNoise
+    progress_weight: float = 0.0
+    angular_tracking_factor: float = 1.0
 
     def __post_init__(self) -> None:
         if min(self.num_envs, self.iterations, self.save_interval) < 1:
             raise ValueError("并行环境数、更新轮次和保存间隔必须大于零")
+        if not isfinite(self.progress_weight) or self.progress_weight < 0:
+            raise ValueError("速度跟踪增益权重必须有限且非负")
+        if (
+            not isfinite(self.angular_tracking_factor)
+            or self.angular_tracking_factor <= 0
+        ):
+            raise ValueError("角速度跟踪奖励倍率必须有限且为正")
         if self.expand_at_iteration < 1:
             raise ValueError("课程推进轮次必须大于零")
         if not isfinite(self.action_rate_factor) or self.action_rate_factor <= 0:
