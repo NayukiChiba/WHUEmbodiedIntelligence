@@ -1,0 +1,11 @@
+# 固定对照协议。训练种子与预算继承 go2_baseline_formal。
+evaluation_seed: 84000
+holdout_seed: 85000
+audit_seed: 102
+pilot_seed: 103
+pilot_envs: 64
+pilot_iterations: 6
+resume_iterations: 4
+branch_checkpoint: 250
+branch_iterations: 50
+poll_seconds: 30
