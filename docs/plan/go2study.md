@@ -1,6 +1,6 @@
 # Go2 速度跟踪实验记录
 
-2026-12-12，赛道 A，Colab Tesla T4。项目起点为 `860aefa381ee59c00041d4e8f192f137850d354a`，新增配置和脚本随本次实验保存。底层任务为 Unitree-GO2-Flat，Unitree 版本 `f954f6e28d214153a340e43e475853cbcc16df88`。使用 MuJoCo 和 Warp 在同一块 GPU 上并行推进物理状态，沿用上游 PPO、接触信号与关节控制，便于逐项检查改动。[任务与奖励核对](./m2-1-go2-baseline.md) · [实验方案](./m3-experiments.md) · [复现入口](#reproduce)
+2026-12-12，赛道 A，Colab Tesla T4。项目起点为 `860aefa381ee59c00041d4e8f192f137850d354a`，新增配置和脚本随本次实验保存。底层任务为 Unitree-GO2-Flat，Unitree 版本 `f954f6e28d214153a340e43e475853cbcc16df88`。使用 MuJoCo 和 Warp 在同一块 GPU 上并行推进物理状态，沿用上游 PPO、接触信号与关节控制，便于逐项检查改动。[任务与奖励核对](./m2-baseline.md#m2-1) · [实验方案](./m3-experiments.md) · [复现入口](#reproduce)
 
 ## 基线与改进动机
 

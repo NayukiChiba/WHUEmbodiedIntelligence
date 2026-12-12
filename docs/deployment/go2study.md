@@ -35,17 +35,21 @@ python main.py study run
 
 训练预算和正式种子取自 `configs/experiments/go2_baseline_formal.yaml`。评估种子、先导规模、断点编号与轮询间隔在 `configs/go2_study.yaml`。例如 `WHU_GO2_STUDY_POLL_SECONDS` 可覆盖等待秒数。单独评估的 `--seed` 优先。套件按固定的 50 Hz、20 秒、三种子和十回合协议检查旧数据。实验配置改变时应新建批次，避免混合旧记录。
 
-## 单独训练或复核权重
+## 单独训练或复核权重 {#single-eval}
+
+`python main.py train` 只训练，`python main.py eval` 只评估。默认评估按 `outputs/runs/<运行名>/run.json` 的修改时间从新到旧查找，选取已完成且在 `outputs/model/<运行名>/` 保留最终权重的第一条记录。评估结果写入新的 `outputs/runs/eval_<时间戳>/`。也可以在 `eval` 后直接列出一份或多份权重，旧命令 `evaluate` 仍可用。
+
+下例显式指定训练和评估目录。
 
 ```bash
 export MUJOCO_GL=egl WHU_SWANLAB_WORKSPACE=local
 python main.py train --experiment go2_progress --seed 42 \
   --swanlab-mode offline --output outputs/verify-progress
-python main.py evaluate outputs/verify-progress/model_499.pt \
+python main.py eval outputs/verify-progress/model_499.pt \
   --output outputs/verify-progress-evaluation
 ```
 
-已有权重时只运行第二个命令，替换权重路径即可。权重和同目录的 `run.json` 需同时保留。每个模型共跑 60 个回合。使用官方 Actor 前向与随检查点保存的观测归一化。输入为 47 维，输出为 12 个关节的位置偏移指令，控制频率 50 Hz。[逐维定义、关节顺序、奖励和随机化](../plan/m2-1-go2-baseline.md)。
+已有权重时只运行第二个命令，替换权重路径即可。需保留训练时的 `run.json`，可与权重同目录，也可放在标准模型目录对应的日志目录下。每个模型共跑 60 个回合。使用官方 Actor 前向与随检查点保存的观测归一化。输入为 47 维，输出为 12 个关节的位置偏移指令，控制频率 50 Hz。[逐维定义、关节顺序、奖励和随机化](../plan/m2-baseline.md#m2-1)。
 
 ## 补充对照
 

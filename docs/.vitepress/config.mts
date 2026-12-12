@@ -39,7 +39,7 @@ export default defineConfig({
           items: [
             { text: '总览', link: '/plan/' },
             { text: 'M1 环境跑通', link: '/plan/m1-environment' },
-            { text: 'M2 基线完成', link: '/plan/m2-baseline' },
+            { text: 'M2 基线结果与改进方案', link: '/plan/m2-baseline' },
             { text: 'M3 改进与验证', link: '/plan/m3-experiments' },
             { text: 'Go2 对照实验记录', link: '/plan/go2study' },
             { text: 'M4 最终提交', link: '/plan/m4-submission' }

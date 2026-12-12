@@ -12,7 +12,7 @@
 
 ## PPO 训练与续训 {#go2-ppo-smoke}
 
-执行 `notebooks/colab/main.ipynb` 的「准备工作」，然后在「PPO 训练与续训」中设置本次参数。默认选择 `go2_baseline_audit`，在 T4 上执行一次基线 PPO 更新。设 `experiment` 为 `None` 时使用 `configs/go2_training.yaml` 的默认训练规模。`iterations` 留空时沿用 YAML 的更新次数。在线日志目标与运行模式来自 `configs/swanlab.yaml`。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
+执行 `notebooks/colab/main.ipynb` 的「准备工作」，然后在「PPO 训练与续训」中设置本次参数。默认选择 `go2_baseline_audit`，在 T4 上执行一次基线 PPO 更新。设 `experiment` 为 `None` 时使用与命令行相同的默认训练配置。`iterations` 留空时沿用 YAML 的更新次数。在线日志目标与运行模式来自 `configs/swanlab.yaml`。 [配置 PPO 训练日志](./swanlab.md#go2-ppo-swanlab)
 
 从头训练时将 `resume_checkpoint` 留为 `None`。恢复训练时带上同一实验配置，把它设为 Notebook 上一次打印的 Drive 检查点路径。切换 Colab 会话后，重新执行准备单元格并挂载 Drive，再运行同一个训练单元格。每段执行完都会显示起止环境步数、Drive 检查点和 SwanLab 实验信息。
 
@@ -32,10 +32,16 @@ python main.py train --iterations 3 --resume "$model_dir/first/model_9.pt" \
 
 ## 实验参数 {#experiment-configs}
 
+在准备好的训练环境中运行 `python main.py train`，会按 `configs/go2_training.yaml` 训练，并为日志和模型生成同名的新目录。`default_experiment` 留空时使用模块默认值（64 个并行环境、10 次更新）。改为 `go2_baseline_audit` 后，同一命令只更新一次。也可以用环境变量 `WHU_GO2_TRAINING_DEFAULT_EXPERIMENT` 选择实验，命令行 `--experiment` 优先。
+
+训练完成后可单独运行 `python main.py eval`。[权重选择与评估输出](../go2study.md#single-eval)
+
+以 `go2_baseline_audit` 为例，训练入口读取 `configs/experiments/go2_baseline_audit.yaml`。这份文件只指定更新次数。上次基线运行时实际使用的完整配置保存在 `configs/snapshots/go2_baseline_audit/`，其中 `env.yaml` 记录仿真环境，`agent.yaml` 记录 PPO 参数。两份快照用于[核对历史基线](../../plan/m2-baseline.md#m2-1)。调整下次训练参数时，编辑实验输入文件即可。
+
 按实验手工设定的训练参数放在 `configs/experiments/`。新建一个 YAML，沿用 `configs/go2_training.yaml` 的字段，只填写本次实验要调整的值。文件名使用小写字母、数字和下划线，以字母或数字开头。通过 `--experiment` 传入文件名，省略 `.yaml` 后缀。以下示例使用 CPU、2 个并行环境和 1 次 PPO 更新。
 
 ```bash
-python main.py train --experiment go2_cpu_smoke --output outputs/runs/go2-cpu-smoke
+python main.py train --experiment go2_cpu_smoke
 ```
 
 覆盖顺序从低到高为模块默认 YAML、实验 YAML、`.env`、进程环境变量、显式命令行参数。实验 YAML 中省略的字段沿用模块配置，嵌套字段也可以单独覆盖。实际生效的环境与 PPO 参数随该次实验记录到 SwanLab。日志模式来自其模块配置或 `--swanlab-mode`。 [SwanLab 训练记录](./swanlab.md#go2-ppo-swanlab)
