@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from go2locomotion.infrastructure.go2_preflight import (
 
 def run_go2_training(
     *,
-    output: Path,
+    output: Path | None = None,
     resume: Path | None = None,
     experiment: str | None = None,
     device: str | None = None,
@@ -41,9 +42,9 @@ def run_go2_training(
     未显式指定的训练参数使用模块配置和选定实验的覆盖值。
 
     Args:
-        output: 新建的分段输出目录。
+        output: 新建的分段输出目录，默认按实验名和时间生成。
         resume: 上一分段的检查点，新训练时为空。
-        experiment: 实验 YAML 的文件名，省略扩展名。
+        experiment: 实验 YAML 的文件名，省略扩展名。默认读取 default_experiment。
         device: 训练设备。
         num_envs: 并行仿真环境数。
         iterations: 本分段新增的 PPO 更新数。
@@ -54,8 +55,14 @@ def run_go2_training(
         model_output: 可选的独立检查点目录。标准日志目录可自动匹配模型目录。
     """
     config = go2_training_config
+    if experiment is None:
+        experiment = (
+            None if config.default_experiment == "" else config.default_experiment
+        )
     if experiment is not None:
-        if not re.fullmatch(r"[a-z0-9][a-z0-9_]*", experiment):
+        if not isinstance(experiment, str) or not re.fullmatch(
+            r"[a-z0-9][a-z0-9_]*", experiment
+        ):
             raise ValueError(
                 "实验配置名只能包含小写字母、数字和下划线，且以字母或数字开头"
             )
@@ -65,6 +72,9 @@ def run_go2_training(
             overlay=paths.experiments_dir / f"{experiment}.yaml",
         )
 
+    if output is None:
+        stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S_%f")
+        output = paths.runs_dir / f"{experiment or 'train'}_{stamp}"
     output = output.expanduser().resolve()
     if model_output is None and output.is_relative_to(paths.runs_dir):
         model_output = paths.model_dir / output.relative_to(paths.runs_dir)

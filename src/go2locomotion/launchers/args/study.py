@@ -6,8 +6,13 @@ from pathlib import Path
 
 def configure_evaluation(parser: argparse.ArgumentParser) -> None:
     """注册独立评估的权重列表、种子和输出目录。"""
-    parser.add_argument("checkpoints", type=Path, nargs="+", help="一份或多份策略权重")
-    parser.add_argument("--output", type=Path, required=True, help="新的评估目录")
+    parser.add_argument(
+        "checkpoints",
+        type=Path,
+        nargs="*",
+        help="一份或多份策略权重，默认使用最近完成的训练",
+    )
+    parser.add_argument("--output", type=Path, help="新的评估目录，默认自动生成")
     parser.add_argument("--seed", type=int, help="首个评估种子")
 
 

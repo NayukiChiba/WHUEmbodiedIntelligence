@@ -1,3 +1,5 @@
+# 留空使用下方参数，也可填写实验名，如 go2_baseline_audit。
+default_experiment: ""
 device: cuda:0
 num_envs: 64
 iterations: 10

@@ -14,6 +14,41 @@ from pathlib import Path
 from go2locomotion.domain.study import Trial
 
 
+def latest_checkpoint(runs_dir: Path, model_dir: Path) -> Path:
+    """按清单修改时间查找最近完成且仍保留最终权重的单次训练。"""
+    manifests = sorted(
+        runs_dir.glob("*/run.json"),
+        key=lambda path: path.stat().st_mtime_ns,
+        reverse=True,
+    )
+    for path in manifests:
+        try:
+            manifest = json.loads(path.read_text())
+        except (FileNotFoundError, json.JSONDecodeError):
+            continue
+        if not isinstance(manifest, dict) or manifest.get("completed") is not True:
+            continue
+        # 清单可能从云端下载，只取文件名，在本地对应目录内查找。
+        saved = manifest.get("checkpoint")
+        if not isinstance(saved, str) or not saved.endswith(".pt"):
+            continue
+        name = Path(saved).name
+        checkpoint = model_dir / path.parent.name / name
+        if checkpoint.is_file():
+            return checkpoint
+    raise FileNotFoundError(
+        "未找到已完成训练的检查点，请先运行 python main.py train 或用 python main.py eval <权重路径> 指定权重"
+    )
+
+
+def training_manifest(checkpoint: Path, runs_dir: Path, model_dir: Path) -> dict:
+    """读取同目录的训练清单，或按标准权重目录映射到对应日志目录。"""
+    path = checkpoint.parent / "run.json"
+    if not path.is_file() and checkpoint.is_relative_to(model_dir):
+        path = runs_dir / checkpoint.parent.relative_to(model_dir) / "run.json"
+    return json.loads(path.read_text())
+
+
 def _curves(log: Path, num_envs: int):
     fields = {
         "reward": "Mean reward",

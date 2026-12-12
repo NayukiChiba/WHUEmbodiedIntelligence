@@ -1,5 +1,6 @@
 """组合 Go2 对照实验的配置、存储、训练与评估后端。"""
 
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from time import sleep
@@ -10,7 +11,7 @@ from go2locomotion.application.ports.study import StudyServices
 from go2locomotion.application.use_cases.study import evaluate_models, run_study
 from go2locomotion.domain.study import StudyPlan, Trial
 from go2locomotion.infrastructure.study.runtime import run_worker
-from go2locomotion.infrastructure.study.storage import FileStudyStore
+from go2locomotion.infrastructure.study.storage import FileStudyStore, latest_checkpoint
 
 from .go2_training import run_go2_training
 
@@ -59,7 +60,9 @@ def _plan() -> StudyPlan:
 def _evaluate(checkpoints: tuple[Path, ...], output: Path, seed: int) -> None:
     from go2locomotion.infrastructure.study.evaluation import evaluate
 
-    evaluate(checkpoints, output, seed)
+    evaluate(
+        checkpoints, output, seed, runs_dir=paths.runs_dir, model_dir=paths.model_dir
+    )
 
 
 def _audit(root: Path, seed: int) -> None:
@@ -114,16 +117,26 @@ def _batch_evaluate(checkpoints: tuple[Path, ...], output: Path, seed: int) -> N
 
 
 def run_go2_evaluation(
-    *, checkpoints: list[Path], output: Path, seed: int | None = None
+    *,
+    checkpoints: list[Path] | None = None,
+    output: Path | None = None,
+    seed: int | None = None,
 ) -> None:
     """在同一批场景中比较指定权重。
 
     Args:
-        checkpoints: 权重文件列表，所在目录需有 run.json。
-        output: 新的评估输出目录。
+        checkpoints: 权重文件列表，默认选取最近完成的标准训练的最终权重。
+        output: 新的评估输出目录，默认按时间生成。
         seed: 第一回合的种子，默认使用主评估设置。
     """
+    if not checkpoints:
+        checkpoints = [latest_checkpoint(paths.runs_dir, paths.model_dir)]
     models = tuple(p.expanduser().resolve(strict=True) for p in checkpoints)
+    if output is None:
+        stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S_%f")
+        output = paths.runs_dir / f"eval_{stamp}"
+    print("评估权重", *models, flush=True)
+    print("评估目录", output, flush=True)
     evaluate_models(
         models,
         output.expanduser().resolve(),
