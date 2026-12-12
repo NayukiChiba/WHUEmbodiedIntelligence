@@ -2,8 +2,14 @@
 
 import argparse
 
-from go2locomotion.api import run_go2_baseline, run_go2_training
+from go2locomotion.api import (
+    run_go2_baseline,
+    run_go2_evaluation,
+    run_go2_study,
+    run_go2_training,
+)
 from go2locomotion.launchers.args.go2 import configure_go2
+from go2locomotion.launchers.args.study import configure_evaluation, configure_study
 from go2locomotion.launchers.args.train import configure_train
 
 
@@ -17,6 +23,12 @@ def run_cli() -> None:
     train = commands.add_parser("train", help="训练或恢复 Go2 PPO")
     configure_train(train)
     train.set_defaults(handler=run_go2_training)
+    study = commands.add_parser("study", help="运行或复核 Go2 对照实验")
+    configure_study(study)
+    study.set_defaults(handler=run_go2_study)
+    evaluation = commands.add_parser("evaluate", help="在配对场景下评估 Go2 权重")
+    configure_evaluation(evaluation)
+    evaluation.set_defaults(handler=run_go2_evaluation)
     args = parser.parse_args()
 
     if args.command is None:

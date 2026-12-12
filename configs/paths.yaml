@@ -2,6 +2,7 @@ config_dir: configs
 experiments_dir: configs/experiments
 env_file: .env
 output_dir: outputs
+study_dir: outputs/runs/go2study/raw
 runs_dir: outputs/runs
 figures_dir: outputs/figures
 model_dir: outputs/model
